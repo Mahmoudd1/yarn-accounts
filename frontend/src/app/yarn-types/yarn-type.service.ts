@@ -1,13 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { YarnPurchase } from '../purchases/purchase.model';
 import { YarnType } from './yarn-type.model';
 
 @Injectable({ providedIn: 'root' })
 export class YarnTypeService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:8080/api/yarn-types';
+  private readonly baseUrl = `${environment.apiUrl}/api/yarn-types`;
 
   getAll(): Observable<YarnType[]> {
     return this.http.get<YarnType[]>(this.baseUrl);

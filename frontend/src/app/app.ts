@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { TranslatePipe } from '@ngx-translate/core';
 import { AppLanguage, LanguageService } from './core/language.service';
 import { AuthService } from './auth/auth.service';
+import { environment } from '../environments/environment';
 
 interface HealthResponse {
   status: string;
@@ -25,7 +26,7 @@ export class App implements OnInit {
   protected readonly healthError = signal(false);
 
   ngOnInit(): void {
-    this.http.get<HealthResponse>('http://localhost:8080/api/health').subscribe({
+    this.http.get<HealthResponse>(`${environment.apiUrl}/api/health`).subscribe({
       next: (response) => this.healthStatus.set(response.status),
       error: () => this.healthError.set(true),
     });

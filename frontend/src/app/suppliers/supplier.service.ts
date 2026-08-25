@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { Payment } from '../payments/payment.model';
 import { YarnPurchase } from '../purchases/purchase.model';
 import { Refund } from '../refunds/refund.model';
@@ -14,7 +15,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class SupplierService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:8080/api/suppliers';
+  private readonly baseUrl = `${environment.apiUrl}/api/suppliers`;
 
   getAll(): Observable<Supplier[]> {
     return this.http.get<Supplier[]>(this.baseUrl);

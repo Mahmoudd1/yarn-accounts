@@ -1,0 +1,57 @@
+# Runs the app and its database together.
+#
+#   cp .env.example .env    # then edit .env and set real values
+#   docker compose up -d --build
+#
+# The app is then on http://localhost:8080 (change APP_PORT to move it).
+# Put a TLS-terminating reverse proxy in front before exposing it publicly --
+# see the deployment notes in README.md.
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-yarn}
+      POSTGRES_USER: ${POSTGRES_USER:-yarn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-yarn} -d ${POSTGRES_DB:-yarn}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Not published: only the app needs to reach the database.
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-yarn}
+      DATABASE_USERNAME: ${POSTGRES_USER:-yarn}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Accounts created on first start. Change these before the first run --
+      # they are ignored afterwards.
+      APP_SECURITY_USERS_0_USERNAME: ${USER1_NAME:?set USER1_NAME in .env}
+      APP_SECURITY_USERS_0_PASSWORD: ${USER1_PASSWORD:?set USER1_PASSWORD in .env}
+      APP_SECURITY_USERS_0_DISPLAYNAME: ${USER1_DISPLAY_NAME:-User One}
+      APP_SECURITY_USERS_1_USERNAME: ${USER2_NAME:?set USER2_NAME in .env}
+      APP_SECURITY_USERS_1_PASSWORD: ${USER2_PASSWORD:?set USER2_PASSWORD in .env}
+      APP_SECURITY_USERS_1_DISPLAYNAME: ${USER2_DISPLAY_NAME:-User Two}
+      APP_SECURITY_USERS_2_USERNAME: ${USER3_NAME:?set USER3_NAME in .env}
+      APP_SECURITY_USERS_2_PASSWORD: ${USER3_PASSWORD:?set USER3_PASSWORD in .env}
+      APP_SECURITY_USERS_2_DISPLAYNAME: ${USER3_DISPLAY_NAME:-User Three}
+      # Set to false only if you are running without HTTPS on a trusted LAN.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  db-data:

@@ -1,12 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { Refund, RefundRequest } from './refund.model';
 
 @Injectable({ providedIn: 'root' })
 export class RefundService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:8080/api/refunds';
+  private readonly baseUrl = `${environment.apiUrl}/api/refunds`;
 
   getAll(): Observable<Refund[]> {
     return this.http.get<Refund[]>(this.baseUrl);

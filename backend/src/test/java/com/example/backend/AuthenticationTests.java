@@ -137,6 +137,27 @@ class AuthenticationTests {
     }
 
     @Test
+    void theFrontendShellLoadsWithoutSigningIn() throws Exception {
+        Session session = new Session();
+
+        // The login page is part of the packaged frontend, so the shell and its
+        // assets must be reachable anonymously -- otherwise nobody can ever sign
+        // in. Data endpoints stay locked (covered by the tests above).
+        assertThat(session.get("/index.html").statusCode()).isIn(200, 404);
+        assertThat(session.get("/assets/i18n/en.json").statusCode()).isIn(200, 404);
+
+        // Whatever happens, an anonymous data request is never answered with the
+        // HTML shell: that would turn a 401 into a misleading 200.
+        HttpResponse<byte[]> locked = session.get("/api/suppliers");
+        assertThat(locked.statusCode()).isEqualTo(401);
+        assertThat(session.bodyOf(locked)).doesNotContain("<app-root>");
+
+        HttpResponse<byte[]> missing = session.get("/api/definitely-not-a-route");
+        assertThat(missing.statusCode()).isNotEqualTo(200);
+        assertThat(session.bodyOf(missing)).doesNotContain("<app-root>");
+    }
+
+    @Test
     void aStateChangingRequestWithoutTheCsrfTokenIsRejected() throws Exception {
         Session session = new Session();
         session.login("alpha", "shared-test-password");

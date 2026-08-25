@@ -2,16 +2,24 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
 
-const API_ORIGIN = 'http://localhost:8080';
 const XSRF_COOKIE = 'XSRF-TOKEN';
 const XSRF_HEADER = 'X-XSRF-TOKEN';
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
+/**
+ * True for calls to our own API. In development that is an absolute origin; in
+ * production the app is served by the backend, so API calls are relative.
+ */
+function isApiRequest(url: string): boolean {
+  return environment.apiUrl ? url.startsWith(environment.apiUrl) : url.startsWith('/api');
+}
+
 function readCookie(name: string): string | null {
-  // Cookies are scoped by host, not port, so the token the API set on
-  // localhost:8080 is readable here on localhost:4200.
+  // Cookies are scoped by host and ignore the port, so a token set by the API
+  // on :8080 is readable by the dev server on :4200.
   const match = document.cookie.split('; ').find((entry) => entry.startsWith(`${name}=`));
   return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
 }
@@ -27,7 +35,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (!request.url.startsWith(API_ORIGIN)) {
+  if (!isApiRequest(request.url)) {
     return next(request);
   }
 

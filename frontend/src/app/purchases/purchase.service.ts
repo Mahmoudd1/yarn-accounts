@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 import {
   QuickPurchaseRequest,
   QuickPurchaseResponse,
@@ -11,7 +12,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class PurchaseService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:8080/api/purchases';
+  private readonly baseUrl = `${environment.apiUrl}/api/purchases`;
 
   getAll(): Observable<YarnPurchase[]> {
     return this.http.get<YarnPurchase[]>(this.baseUrl);

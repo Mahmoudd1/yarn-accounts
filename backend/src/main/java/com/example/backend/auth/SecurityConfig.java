@@ -1,6 +1,8 @@
 package com.example.backend.auth;
 
+import java.util.Arrays;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -67,7 +69,14 @@ public class SecurityConfig {
                         // Pre-flight carries no credentials and must not be challenged.
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/health", "/api/auth/login", "/api/auth/me").permitAll()
-                        .anyRequest().authenticated())
+                        // Every other API path carries business data and needs a session.
+                        .requestMatchers("/api/**").authenticated()
+                        .requestMatchers("/h2-console/**").authenticated()
+                        // What remains is the packaged frontend: index.html, hashed JS/CSS,
+                        // translation files, and SPA routes that fall back to index.html.
+                        // It must load before anyone can sign in -- the login page is part
+                        // of it -- and it contains no data of its own.
+                        .anyRequest().permitAll())
                 .exceptionHandling(exceptions -> exceptions
                         // An API should answer 401, not redirect a fetch() to a login page.
                         .authenticationEntryPoint((request, response, failure) -> {
@@ -83,15 +92,24 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /** Comma-separated; empty in production, where the UI is same-origin. */
+    @Value("${app.web.allowed-origins:}")
+    private String allowedOrigins;
+
     /**
      * Shared by the security filter chain and MVC. Credentials are allowed so the
-     * session cookie travels, which means the origin must be listed explicitly --
+     * session cookie travels, which means origins must be listed explicitly --
      * a wildcard is not permitted with credentials.
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+        List<String> origins = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toList();
+
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+        configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);

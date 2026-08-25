@@ -1,0 +1,10 @@
+**/node_modules
+**/target
+**/dist
+**/.angular
+backend/data
+backend/application-local.properties
+.git
+.claude
+*.md
+!README.md

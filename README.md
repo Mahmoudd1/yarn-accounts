@@ -56,7 +56,61 @@ npm install
 npm start
 ```
 
-Serves `http://localhost:4200` and expects the backend on port 8080.
+Serves `http://localhost:4200` and expects the backend on port 8080. The API
+base URL comes from `src/environments/environment.ts`; the production build
+swaps in `environment.prod.ts`, which uses relative URLs for the single-origin
+deployment above.
+
+## Deploying
+
+The deployed shape is **single-origin**: the Angular app is built into the Spring
+Boot jar and served by it, so the browser talks to one host and `/api` is just a
+path on it. That removes CORS entirely and avoids the cross-site cookie problems
+that come with splitting the UI and API across domains.
+
+```bash
+cp .env.example .env     # set the database password and the three accounts
+docker compose up -d --build
+```
+
+The app is then on `http://localhost:8080` (change `APP_PORT` to move it), with
+Postgres in a second container and its data in the `db-data` volume.
+
+### Before you expose it to the internet
+
+- **Put HTTPS in front of it.** Terminate TLS at a reverse proxy (Caddy, nginx,
+  Traefik) and forward to the app. The prod profile sets `Secure` on the session
+  cookie, so over plain `http://` the browser will refuse to send it and nobody
+  will stay logged in. That is deliberate — it fails closed rather than sending
+  credentials in the clear. For a trusted LAN with no TLS, set
+  `COOKIE_SECURE=false` in `.env`.
+- **Set real passwords** in `.env`. Do not reuse the username as the password.
+- **There is no rate limiting or account lockout.** With three accounts and a
+  public address, add fail2ban or a proxy-level rate limit on `/api/auth/login`.
+- **Back up the database.** `docker compose exec db pg_dump -U yarn yarn > backup.sql`
+
+### Configuration
+
+Every value below is an environment variable; defaults suit local development.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SPRING_PROFILES_ACTIVE` | – | Set to `prod` for Postgres + Flyway + secure cookies |
+| `DATABASE_URL` | local H2 file | JDBC URL |
+| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | `sa` / empty | Database credentials |
+| `PORT` | `8080` | HTTP port |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | Comma-separated; empty in prod (same-origin) |
+| `COOKIE_SECURE` | `false` (`true` in prod) | Require HTTPS for the session cookie |
+| `H2_CONSOLE_ENABLED` | `true` (forced off in prod) | The `/h2-console` SQL console |
+| `APP_SECURITY_USERS_0_USERNAME` … | – | Accounts, created on first start only |
+
+### Schema
+
+Local development lets Hibernate create the H2 schema (`ddl-auto=update`).
+Production uses Flyway migrations in
+`backend/src/main/resources/db/migration/postgresql` with `ddl-auto=validate`,
+so the app refuses to start if the entities and the schema disagree rather than
+silently altering production tables. Schema changes need a new `V2__*.sql`.
 
 ## Tests
 

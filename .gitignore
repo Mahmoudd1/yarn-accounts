@@ -3,6 +3,7 @@
 backend/application-local.properties
 *.env
 .env
+!.env.example
 
 # --- Local database -----------------------------------------------------------
 # H2 file store: real supplier/purchase data and the password hashes.
@@ -10,6 +11,8 @@ backend/data/
 
 # --- Build output -------------------------------------------------------------
 backend/target/
+# Populated at image build time from the Angular production build.
+backend/src/main/resources/static/
 frontend/dist/
 frontend/.angular/
 frontend/node_modules/
