@@ -1,0 +1,90 @@
+.suppliers {
+  max-width: 900px;
+  margin: 2rem auto;
+  font-family: sans-serif;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: start;
+  padding: 0.5rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.actions button {
+  color: #b00020;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: #1976d2;
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.error {
+  color: #b00020;
+}
+
+th.num,
+td.num {
+  text-align: end;
+}
+
+.balance {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.balance .amount {
+  display: inline-block;
+}
+
+.balance small {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+/* Negative balance: the supplier has been overpaid, money is on our side. */
+.balance .amount.credit {
+  color: #1b7f3b;
+  font-weight: bold;
+}
+
+/* Positive balance: still owed to the supplier. */
+.balance .amount.owed {
+  color: #a15c00;
+  font-weight: bold;
+}
+
+.muted {
+  opacity: 0.5;
+}

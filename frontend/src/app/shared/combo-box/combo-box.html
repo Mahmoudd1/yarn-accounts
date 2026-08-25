@@ -1,0 +1,39 @@
+<div class="combo">
+  <input
+    [id]="inputId()"
+    type="text"
+    dir="auto"
+    autocomplete="off"
+    role="combobox"
+    [attr.aria-expanded]="open()"
+    [value]="text()"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    (input)="onInput($event)"
+    (focus)="open.set(true)"
+    (blur)="onBlur()"
+    (keydown)="onKeydown($event)"
+  />
+
+  @if (open() && filtered().length > 0) {
+    <!-- mousedown is swallowed so the input's blur does not close the list before the click lands -->
+    <ul class="options" role="listbox" (mousedown)="$event.preventDefault()">
+      @for (option of filtered(); track option; let i = $index) {
+        <li
+          role="option"
+          dir="auto"
+          [class.highlighted]="i === highlighted()"
+          [attr.aria-selected]="i === highlighted()"
+          (click)="select(option)"
+          (mouseenter)="highlighted.set(i)"
+        >
+          {{ option }}
+        </li>
+      }
+    </ul>
+  }
+
+  @if (isNewValue() && newValueHint()) {
+    <p class="new-hint" dir="auto">{{ newValueHint() }}</p>
+  }
+</div>

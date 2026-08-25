@@ -1,0 +1,94 @@
+<section class="purchase-form">
+  <h2>{{ (isEditMode() ? 'purchases.editTitle' : 'purchases.addTitle') | translate }}</h2>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() | translate }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field">
+      <label for="supplierId">{{ 'purchases.supplierLabel' | translate }}</label>
+      <select id="supplierId" formControlName="supplierId" dir="auto">
+        <option [ngValue]="null">{{ 'purchases.selectSupplier' | translate }}</option>
+        @for (supplier of suppliers(); track supplier.id) {
+          <option [ngValue]="supplier.id" dir="auto">{{ supplier.name }}</option>
+        }
+      </select>
+      @if (form.controls.supplierId.invalid && form.controls.supplierId.touched) {
+        <p class="field-error">{{ 'purchases.supplierRequired' | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="yarnTypeId">{{ 'purchases.yarnTypeLabel' | translate }}</label>
+      <select id="yarnTypeId" formControlName="yarnTypeId" dir="auto">
+        <option [ngValue]="null">{{ 'purchases.selectYarnType' | translate }}</option>
+        @for (yarnType of yarnTypes(); track yarnType.id) {
+          <option [ngValue]="yarnType.id" dir="auto">{{ yarnType.name }}</option>
+        }
+      </select>
+      @if (form.controls.yarnTypeId.invalid && form.controls.yarnTypeId.touched) {
+        <p class="field-error">{{ 'purchases.yarnTypeRequired' | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="colorOrLot">{{ 'purchases.colorOrLot' | translate }}</label>
+      <input id="colorOrLot" type="text" formControlName="colorOrLot" dir="auto" />
+    </div>
+
+    <div class="field">
+      <label for="quantity">{{ 'purchases.quantityLabel' | translate }}</label>
+      <input id="quantity" type="number" step="any" min="0" formControlName="quantity" />
+      @if (form.controls.quantity.touched) {
+        @if (form.controls.quantity.hasError('required')) {
+          <p class="field-error">{{ 'purchases.quantityRequired' | translate }}</p>
+        } @else if (form.controls.quantity.hasError('positive')) {
+          <p class="field-error">{{ 'purchases.quantityPositive' | translate }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="unitPrice">{{ 'purchases.unitPriceLabel' | translate }}</label>
+      <input id="unitPrice" type="number" step="any" min="0" formControlName="unitPrice" />
+      @if (form.controls.unitPrice.touched) {
+        @if (form.controls.unitPrice.hasError('required')) {
+          <p class="field-error">{{ 'purchases.unitPriceRequired' | translate }}</p>
+        } @else if (form.controls.unitPrice.hasError('min')) {
+          <p class="field-error">{{ 'purchases.unitPriceNegative' | translate }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="transportFee">{{ 'purchases.transportFee' | translate }}</label>
+      <input id="transportFee" type="number" step="any" min="0" formControlName="transportFee" />
+      @if (form.controls.transportFee.hasError('min') && form.controls.transportFee.touched) {
+        <p class="field-error">{{ 'purchases.transportFeeNegative' | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="purchaseDate">{{ 'purchases.purchaseDateLabel' | translate }}</label>
+      <input id="purchaseDate" type="date" formControlName="purchaseDate" />
+      @if (form.controls.purchaseDate.invalid && form.controls.purchaseDate.touched) {
+        <p class="field-error">{{ 'purchases.purchaseDateRequired' | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="notes">{{ 'common.notes' | translate }}</label>
+      <textarea id="notes" formControlName="notes" dir="auto"></textarea>
+    </div>
+
+    <p class="total">{{ 'purchases.totalCostLabel' | translate }} <strong>{{ totalCost() | number: '1.2-2' }}</strong></p>
+
+    <div class="actions">
+      <button type="submit" [disabled]="submitting()">
+        {{ (submitting() ? 'common.saving' : 'common.save') | translate }}
+      </button>
+      <a routerLink="/purchases">{{ 'common.cancel' | translate }}</a>
+    </div>
+  </form>
+</section>

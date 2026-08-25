@@ -1,0 +1,63 @@
+<section class="purchases">
+  <header>
+    <h2>{{ headingKey() | translate: headingParams() }}</h2>
+    <div class="header-actions">
+      @if (backLink(); as back) {
+        <a [routerLink]="back">{{ 'common.back' | translate }}</a>
+      }
+      <a class="btn" routerLink="/purchases/new">{{ 'purchases.add' | translate }}</a>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p>{{ 'common.loading' | translate }}</p>
+  } @else if (purchases().length === 0) {
+    <p>{{ 'purchases.empty' | translate }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'purchases.supplier' | translate }}</th>
+          <th>{{ 'purchases.yarnType' | translate }}</th>
+          <th>{{ 'purchases.colorOrLot' | translate }}</th>
+          <th class="num">{{ 'purchases.quantity' | translate }}</th>
+          <th class="num">{{ 'purchases.unitPrice' | translate }}</th>
+          <th class="num">{{ 'purchases.transportFee' | translate }}</th>
+          <th class="num">{{ 'purchases.totalCost' | translate }}</th>
+          <th>{{ 'purchases.purchaseDate' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (purchase of purchases(); track purchase.id) {
+          <tr>
+            <td dir="auto">{{ purchase.supplierName }}</td>
+            <td dir="auto">{{ purchase.yarnTypeName }}</td>
+            <td dir="auto">{{ purchase.colorOrLot }}</td>
+            <td class="num">{{ purchase.quantity | number: '1.0-4' }}</td>
+            <td class="num">{{ purchase.unitPrice | number: '1.2-2' }}</td>
+            <td class="num">{{ purchase.transportFee | number: '1.2-2' }}</td>
+            <td class="num total">{{ purchase.totalCost | number: '1.2-2' }}</td>
+            <td>{{ purchase.purchaseDate | date: 'mediumDate' }}</td>
+            <td class="actions">
+              <a [routerLink]="['/purchases', purchase.id, 'edit']">{{ 'common.edit' | translate }}</a>
+              <button type="button" (click)="remove(purchase)">{{ 'common.delete' | translate }}</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="6">{{ 'common.total' | translate }}</td>
+          <td class="num total">{{ total() | number: '1.2-2' }}</td>
+          <td colspan="2"></td>
+        </tr>
+      </tfoot>
+    </table>
+  }
+
+</section>

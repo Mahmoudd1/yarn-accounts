@@ -1,0 +1,54 @@
+<section class="refunds">
+  <header>
+    <h2>{{ headingKey() | translate: headingParams() }}</h2>
+    <div class="header-actions">
+      @if (backLink(); as back) {
+        <a [routerLink]="back">{{ 'common.back' | translate }}</a>
+      }
+      <a class="btn" routerLink="/refunds/new" [queryParams]="addLinkParams()">{{ 'refunds.add' | translate }}</a>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p>{{ 'common.loading' | translate }}</p>
+  } @else if (refunds().length === 0) {
+    <p>{{ 'refunds.empty' | translate }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'purchases.supplier' | translate }}</th>
+          <th class="num">{{ 'refunds.amount' | translate }}</th>
+          <th>{{ 'refunds.date' | translate }}</th>
+          <th>{{ 'refunds.reason' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (refund of refunds(); track refund.id) {
+          <tr>
+            <td dir="auto">{{ refund.supplierName }}</td>
+            <td class="num">{{ refund.amount | number: '1.2-2' }}</td>
+            <td>{{ refund.refundDate | date: 'mediumDate' }}</td>
+            <td dir="auto">{{ refund.reason }}</td>
+            <td class="actions">
+              <a [routerLink]="['/refunds', refund.id, 'edit']">{{ 'common.edit' | translate }}</a>
+              <button type="button" (click)="remove(refund)">{{ 'common.delete' | translate }}</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>{{ 'common.total' | translate }}</td>
+          <td class="num">{{ total() | number: '1.2-2' }}</td>
+          <td colspan="3"></td>
+        </tr>
+      </tfoot>
+    </table>
+  }
+</section>

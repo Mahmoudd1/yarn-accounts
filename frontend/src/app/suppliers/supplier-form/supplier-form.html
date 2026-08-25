@@ -1,0 +1,39 @@
+<section class="supplier-form">
+  <h2>{{ (isEditMode() ? 'suppliers.editTitle' : 'suppliers.addTitle') | translate }}</h2>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() | translate }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field">
+      <label for="name">{{ 'common.nameRequiredLabel' | translate }}</label>
+      <input id="name" type="text" formControlName="name" dir="auto" />
+      @if (form.controls.name.invalid && form.controls.name.touched) {
+        <p class="field-error">{{ 'common.nameRequired' | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="phone">{{ 'suppliers.phone' | translate }}</label>
+      <input id="phone" type="text" formControlName="phone" dir="auto" />
+    </div>
+
+    <div class="field">
+      <label for="address">{{ 'suppliers.address' | translate }}</label>
+      <textarea id="address" formControlName="address" dir="auto"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="notes">{{ 'common.notes' | translate }}</label>
+      <textarea id="notes" formControlName="notes" dir="auto"></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="submit" [disabled]="submitting()">
+        {{ (submitting() ? 'common.saving' : 'common.save') | translate }}
+      </button>
+      <a routerLink="/suppliers">{{ 'common.cancel' | translate }}</a>
+    </div>
+  </form>
+</section>

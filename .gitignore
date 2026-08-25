@@ -1,0 +1,25 @@
+# --- Secrets and local configuration -----------------------------------------
+# Real seed passwords live here; see application-local.properties.example.
+backend/application-local.properties
+*.env
+.env
+
+# --- Local database -----------------------------------------------------------
+# H2 file store: real supplier/purchase data and the password hashes.
+backend/data/
+
+# --- Build output -------------------------------------------------------------
+backend/target/
+frontend/dist/
+frontend/.angular/
+frontend/node_modules/
+
+# --- Tooling ------------------------------------------------------------------
+.claude/settings.local.json
+
+# --- OS / editor --------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml

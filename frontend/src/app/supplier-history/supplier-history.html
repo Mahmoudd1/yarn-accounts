@@ -1,0 +1,167 @@
+<section class="history">
+  <header>
+    <h2 dir="auto">
+      {{ 'history.title' | translate: { name: balance()?.supplierName ?? '' } }}
+    </h2>
+    <div class="header-actions">
+      <a routerLink="/suppliers">{{ 'common.back' | translate }}</a>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() | translate }}</p>
+  }
+
+  @if (balance(); as summary) {
+    <div class="summary">
+      <div class="card">
+        <span class="label">{{ 'history.totalPurchased' | translate }}</span>
+        <span class="value">{{ summary.totalPurchases | number: '1.2-2' }}</span>
+      </div>
+      <div class="card">
+        <span class="label">{{ 'history.totalPaid' | translate }}</span>
+        <span class="value">{{ summary.totalPaid | number: '1.2-2' }}</span>
+      </div>
+      <div class="card">
+        <span class="label">{{ 'history.totalRefunded' | translate }}</span>
+        <span class="value">{{ summary.totalRefunded | number: '1.2-2' }}</span>
+      </div>
+      <div class="card balance">
+        <span class="label">{{ 'suppliers.balance' | translate }}</span>
+        <span
+          class="value"
+          [class.credit]="summary.balance < 0"
+          [class.owed]="summary.balance > 0"
+        >
+          {{ summary.balance | number: '1.2-2' }}
+        </span>
+        @if (summary.balance < 0) {
+          <small>{{ 'suppliers.inCredit' | translate }}</small>
+        } @else if (summary.balance > 0) {
+          <small>{{ 'suppliers.owed' | translate }}</small>
+        } @else {
+          <small>{{ 'quickAdd.settled' | translate }}</small>
+        }
+      </div>
+    </div>
+  }
+
+  @if (yarnTypeTotals().length > 0) {
+    <section class="yarn-totals">
+      <h3>{{ 'history.byYarnType' | translate }}</h3>
+      <table class="totals-table">
+        <thead>
+          <tr>
+            <th>{{ 'purchases.yarnType' | translate }}</th>
+            <th class="num">{{ 'history.totalQuantity' | translate }}</th>
+            <th class="num">{{ 'history.purchaseCount' | translate }}</th>
+            <th class="num">{{ 'purchases.totalCost' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (total of yarnTypeTotals(); track total.yarnTypeId) {
+            <tr>
+              <td dir="auto">{{ total.yarnTypeName }}</td>
+              <td class="num">
+                {{ total.totalQuantity | number: '1.0-4' }}
+                @if (total.defaultUnit) {
+                  <span class="unit" dir="auto">{{ total.defaultUnit }}</span>
+                }
+              </td>
+              <td class="num">{{ total.purchaseCount | number }}</td>
+              <td class="num">{{ total.totalCost | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="totals-note">{{ 'history.byYarnTypeNote' | translate }}</p>
+    </section>
+  }
+
+  <div class="filters">
+    <div class="filter">
+      <label for="fromDate">{{ 'history.from' | translate }}</label>
+      <input id="fromDate" type="date" [value]="fromDate()" (change)="onFromDate($event)" />
+    </div>
+    <div class="filter">
+      <label for="toDate">{{ 'history.to' | translate }}</label>
+      <input id="toDate" type="date" [value]="toDate()" (change)="onToDate($event)" />
+    </div>
+    <fieldset class="filter types">
+      <legend>{{ 'history.type' | translate }}</legend>
+      @for (type of types; track type) {
+        <label class="type-toggle">
+          <input
+            type="checkbox"
+            [checked]="isTypeSelected(type)"
+            (change)="toggleType(type)"
+          />
+          <span [class]="'chip ' + type.toLowerCase()">{{ 'history.types.' + type | translate }}</span>
+        </label>
+      }
+    </fieldset>
+    <button type="button" class="clear" (click)="clearFilters()">
+      {{ 'history.clearFilters' | translate }}
+    </button>
+  </div>
+
+  @if (loading()) {
+    <p>{{ 'common.loading' | translate }}</p>
+  } @else if (entries().length === 0) {
+    <p>{{ 'history.empty' | translate }}</p>
+  } @else if (visibleEntries().length === 0) {
+    <p>{{ 'history.noMatches' | translate }}</p>
+  } @else {
+    <table class="ledger">
+      <thead>
+        <tr>
+          <th>{{ 'payments.date' | translate }}</th>
+          <th>{{ 'history.type' | translate }}</th>
+          <th>{{ 'history.description' | translate }}</th>
+          <th class="num">{{ 'history.debit' | translate }}</th>
+          <th class="num">{{ 'history.credit' | translate }}</th>
+          <th class="num">{{ 'history.runningBalance' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of visibleEntries(); track entry.type + '-' + entry.id) {
+          <tr [class]="'row-' + entry.type.toLowerCase()">
+            <td>{{ entry.date | date: 'mediumDate' }}</td>
+            <td>
+              <span [class]="'chip ' + entry.type.toLowerCase()">
+                {{ 'history.types.' + entry.type | translate }}
+              </span>
+            </td>
+            <td dir="auto">{{ entry.description }}</td>
+            <td class="num debit">
+              @if (entry.direction === 'DEBIT') {
+                {{ entry.amount | number: '1.2-2' }}
+              }
+            </td>
+            <td class="num credit">
+              @if (entry.direction === 'CREDIT') {
+                {{ entry.amount | number: '1.2-2' }}
+              }
+            </td>
+            <td
+              class="num running"
+              [class.credit]="entry.runningBalance < 0"
+              [class.owed]="entry.runningBalance > 0"
+            >
+              {{ entry.runningBalance | number: '1.2-2' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (isFiltered()) {
+      <p class="filtered-note">
+        {{
+          'history.filteredNote'
+            | translate: { shown: visibleEntries().length, total: entries().length }
+        }}
+      </p>
+    }
+  }
+</section>

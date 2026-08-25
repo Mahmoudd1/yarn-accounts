@@ -1,0 +1,63 @@
+@if (auth.isSignedIn()) {
+<header class="topbar">
+  <nav [attr.aria-label]="'nav.label' | translate">
+    <!-- "/" is the home route, so it only counts as active on an exact match;
+         the others highlight for their whole subtree (e.g. /suppliers/3/history). -->
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >{{ 'nav.quickAdd' | translate }}</a
+    >
+    <a routerLink="/suppliers" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+      'nav.suppliers' | translate
+    }}</a>
+    <a routerLink="/yarn-types" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+      'nav.yarnTypes' | translate
+    }}</a>
+    <a routerLink="/purchases" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+      'nav.purchases' | translate
+    }}</a>
+    <a routerLink="/payments" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+      'nav.payments' | translate
+    }}</a>
+    <a routerLink="/refunds" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+      'nav.refunds' | translate
+    }}</a>
+  </nav>
+
+  <div class="topbar-right">
+    <div class="health">
+      @if (healthStatus()) {
+        <span class="ok">{{ 'app.backendStatus' | translate: { status: healthStatus() } }}</span>
+      } @else if (healthError()) {
+        <span class="error">{{ 'app.backendUnreachable' | translate }}</span>
+      } @else {
+        <span>{{ 'app.checkingBackend' | translate }}</span>
+      }
+    </div>
+
+    <select
+      class="language-switcher"
+      [attr.aria-label]="'app.language' | translate"
+      [value]="language.current()"
+      (change)="switchLanguage($event)"
+    >
+      <option value="en">EN</option>
+      <option value="ar">عربي</option>
+    </select>
+
+    @if (auth.currentUser(); as user) {
+      <div class="account">
+        <span class="who" dir="auto">{{ user.displayName }}</span>
+        <button type="button" class="sign-out" (click)="signOut()">
+          {{ 'nav.signOut' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+</header>
+}
+
+<router-outlet></router-outlet>

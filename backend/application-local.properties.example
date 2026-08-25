@@ -1,0 +1,25 @@
+# Copy this file to application-local.properties and set real passwords.
+#
+#   cp application-local.properties.example application-local.properties
+#
+# application-local.properties is gitignored, so nothing secret is committed.
+# Passwords here are only used to create the account the first time the app
+# starts; they are hashed with BCrypt into the database and never stored as
+# plaintext. Changing a value afterwards has no effect -- delete the row from
+# APP_USER (or delete data/backenddb.mv.db) to re-seed.
+#
+# Each password can also come from an environment variable, which keeps it out
+# of files entirely:
+#   USER1_PASSWORD='...' USER2_PASSWORD='...' USER3_PASSWORD='...' ./mvnw spring-boot:run
+
+app.security.users[0].username=first-user
+app.security.users[0].password=${USER1_PASSWORD:CHANGE_ME}
+app.security.users[0].displayName=First User
+
+app.security.users[1].username=second-user
+app.security.users[1].password=${USER2_PASSWORD:CHANGE_ME}
+app.security.users[1].displayName=Second User
+
+app.security.users[2].username=third-user
+app.security.users[2].password=${USER3_PASSWORD:CHANGE_ME}
+app.security.users[2].displayName=Third User

@@ -1,0 +1,150 @@
+<section class="quick-add">
+  <header>
+    <h2>{{ 'quickAdd.title' | translate }}</h2>
+    <p class="subtitle">{{ 'quickAdd.subtitle' | translate }}</p>
+  </header>
+
+  @if (result(); as outcome) {
+    <div class="success" role="status">
+      <p class="headline">{{ 'quickAdd.success' | translate }}</p>
+      <ul>
+        @if (outcome.supplierCreated) {
+          <li dir="auto">
+            {{ 'quickAdd.newSupplierAdded' | translate: { name: outcome.purchase.supplierName } }}
+          </li>
+        }
+        @if (outcome.yarnTypeCreated) {
+          <li dir="auto">
+            {{ 'quickAdd.newYarnTypeAdded' | translate: { name: outcome.purchase.yarnTypeName } }}
+          </li>
+        }
+        <li>
+          {{
+            'quickAdd.totalRecorded'
+              | translate: { amount: outcome.purchase.totalCost | number: '1.2-2' }
+          }}
+        </li>
+        @if (outcome.paymentCreated) {
+          <li>
+            {{
+              'quickAdd.paymentRecorded'
+                | translate: { amount: outcome.balance.totalPaid | number: '1.2-2' }
+            }}
+          </li>
+        }
+        <li dir="auto">
+          {{ 'quickAdd.balanceFor' | translate: { name: outcome.balance.supplierName } }}
+          <strong [class.credit]="outcome.balance.balance < 0" [class.owed]="outcome.balance.balance > 0">
+            {{ outcome.balance.balance | number: '1.2-2' }}
+          </strong>
+          @if (outcome.balance.balance < 0) {
+            <span class="tag">{{ 'suppliers.inCredit' | translate }}</span>
+          } @else if (outcome.balance.balance > 0) {
+            <span class="tag">{{ 'suppliers.owed' | translate }}</span>
+          } @else {
+            <span class="tag">{{ 'quickAdd.settled' | translate }}</span>
+          }
+        </li>
+      </ul>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() | translate }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field">
+      <label for="supplierName">{{ 'purchases.supplierLabel' | translate }}</label>
+      <app-combo-box
+        inputId="supplierName"
+        formControlName="supplierName"
+        [options]="supplierNames()"
+        [placeholder]="'quickAdd.supplierPlaceholder' | translate"
+        [newValueHint]="'quickAdd.newSupplierHint' | translate"
+      />
+      @if (form.controls.supplierName.invalid && form.controls.supplierName.touched) {
+        <p class="field-error">{{ 'purchases.supplierRequired' | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="yarnTypeName">{{ 'purchases.yarnTypeLabel' | translate }}</label>
+      <app-combo-box
+        inputId="yarnTypeName"
+        formControlName="yarnTypeName"
+        [options]="yarnTypeNames()"
+        [placeholder]="'quickAdd.yarnTypePlaceholder' | translate"
+        [newValueHint]="'quickAdd.newYarnTypeHint' | translate"
+      />
+      @if (form.controls.yarnTypeName.invalid && form.controls.yarnTypeName.touched) {
+        <p class="field-error">{{ 'purchases.yarnTypeRequired' | translate }}</p>
+      }
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="purchaseDate">{{ 'purchases.purchaseDateLabel' | translate }}</label>
+        <input id="purchaseDate" type="date" formControlName="purchaseDate" />
+        @if (form.controls.purchaseDate.invalid && form.controls.purchaseDate.touched) {
+          <p class="field-error">{{ 'purchases.purchaseDateRequired' | translate }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="quantity">{{ 'purchases.quantityLabel' | translate }}</label>
+        <input id="quantity" type="number" step="any" min="0" formControlName="quantity" />
+        @if (form.controls.quantity.touched) {
+          @if (form.controls.quantity.hasError('required')) {
+            <p class="field-error">{{ 'purchases.quantityRequired' | translate }}</p>
+          } @else if (form.controls.quantity.hasError('positive')) {
+            <p class="field-error">{{ 'purchases.quantityPositive' | translate }}</p>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="unitPrice">{{ 'purchases.unitPriceLabel' | translate }}</label>
+        <input id="unitPrice" type="number" step="any" min="0" formControlName="unitPrice" />
+        @if (form.controls.unitPrice.touched) {
+          @if (form.controls.unitPrice.hasError('required')) {
+            <p class="field-error">{{ 'purchases.unitPriceRequired' | translate }}</p>
+          } @else if (form.controls.unitPrice.hasError('min')) {
+            <p class="field-error">{{ 'purchases.unitPriceNegative' | translate }}</p>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label for="transportFee">{{ 'purchases.transportFee' | translate }}</label>
+        <input id="transportFee" type="number" step="any" min="0" formControlName="transportFee" />
+        @if (form.controls.transportFee.hasError('min') && form.controls.transportFee.touched) {
+          <p class="field-error">{{ 'purchases.transportFeeNegative' | translate }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="amountPaid">{{ 'quickAdd.amountPaidLabel' | translate }}</label>
+      <input id="amountPaid" type="number" step="any" min="0" formControlName="amountPaid" />
+      <p class="hint">{{ 'quickAdd.amountPaidHint' | translate }}</p>
+      @if (form.controls.amountPaid.hasError('min') && form.controls.amountPaid.touched) {
+        <p class="field-error">{{ 'quickAdd.amountPaidNegative' | translate }}</p>
+      }
+    </div>
+
+    <p class="total">
+      {{ 'purchases.totalCostLabel' | translate }} <strong>{{ totalCost() | number: '1.2-2' }}</strong>
+      <span class="formula">{{ 'quickAdd.totalFormula' | translate }}</span>
+    </p>
+
+    <div class="actions">
+      <button type="submit" [disabled]="submitting()">
+        {{ (submitting() ? 'quickAdd.submitting' : 'quickAdd.submit') | translate }}
+      </button>
+      <a routerLink="/purchases">{{ 'quickAdd.viewAll' | translate }}</a>
+    </div>
+  </form>
+</section>

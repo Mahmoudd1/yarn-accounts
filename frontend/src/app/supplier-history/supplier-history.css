@@ -1,0 +1,253 @@
+.history {
+  max-width: 1100px;
+  margin: 2rem auto;
+  font-family: sans-serif;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  gap: 1rem;
+}
+
+/* --- summary --- */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.card {
+  flex: 1 1 10rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.card .label {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.card .value {
+  font-size: 1.25rem;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.card.balance {
+  background: #fff;
+  border-color: #bbb;
+}
+
+.card small {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+}
+
+.value.credit {
+  color: #1b7f3b;
+}
+
+.value.owed {
+  color: #a15c00;
+}
+
+/* --- filters --- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  background: #fbfbfb;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.filter label,
+.filter legend {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #444;
+}
+
+.filter input[type='date'] {
+  padding: 0.4rem;
+  font: inherit;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+fieldset.types {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+fieldset.types legend {
+  padding: 0;
+}
+
+.type-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-inline-end: 0.75rem;
+  cursor: pointer;
+}
+
+.clear {
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* --- table --- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: start;
+  padding: 0.5rem;
+  border-bottom: 1px solid #ddd;
+}
+
+th.num,
+td.num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Type colour-coding: a tinted row plus a chip that survives a colour-blind read. */
+.chip {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.chip.purchase {
+  background: #fdecd2;
+  color: #8a4b00;
+}
+
+.chip.payment {
+  background: #d9edff;
+  color: #10508c;
+}
+
+.chip.refund {
+  background: #dff3e4;
+  color: #1b6b36;
+}
+
+.row-purchase {
+  background: #fffaf3;
+}
+
+.row-payment {
+  background: #f5faff;
+}
+
+.row-refund {
+  background: #f5fbf7;
+}
+
+td.debit {
+  color: #8a4b00;
+}
+
+td.credit {
+  color: #1b6b36;
+}
+
+td.running {
+  font-weight: bold;
+}
+
+td.running.credit {
+  color: #1b7f3b;
+}
+
+td.running.owed {
+  color: #a15c00;
+}
+
+.filtered-note {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.error {
+  color: #b00020;
+}
+
+/* --- quantity bought per yarn type --- */
+.yarn-totals {
+  margin-bottom: 1.25rem;
+}
+
+.yarn-totals h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.totals-table {
+  width: auto;
+  min-width: min(100%, 32rem);
+  border: 1px solid #eee;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.totals-table th,
+.totals-table td {
+  padding: 0.4rem 0.75rem;
+}
+
+.totals-table thead th {
+  background: #fafafa;
+  font-size: 0.8rem;
+  color: #444;
+}
+
+.totals-table .unit {
+  margin-inline-start: 0.3rem;
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.totals-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: #666;
+}

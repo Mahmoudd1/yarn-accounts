@@ -1,0 +1,42 @@
+<section class="yarn-types">
+  <header>
+    <h2>{{ 'yarnTypes.title' | translate }}</h2>
+    <a class="btn" routerLink="/yarn-types/new">{{ 'yarnTypes.add' | translate }}</a>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p>{{ 'common.loading' | translate }}</p>
+  } @else if (yarnTypes().length === 0) {
+    <p>{{ 'yarnTypes.empty' | translate }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'common.name' | translate }}</th>
+          <th>{{ 'yarnTypes.defaultUnit' | translate }}</th>
+          <th>{{ 'common.notes' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (yarnType of yarnTypes(); track yarnType.id) {
+          <tr>
+            <td dir="auto">{{ yarnType.name }}</td>
+            <td dir="auto">{{ yarnType.defaultUnit }}</td>
+            <td dir="auto">{{ yarnType.notes }}</td>
+            <td class="actions">
+              <a [routerLink]="['/yarn-types', yarnType.id, 'purchases']">{{ 'yarnTypes.viewPurchases' | translate }}</a>
+              <a [routerLink]="['/yarn-types', yarnType.id, 'edit']">{{ 'common.edit' | translate }}</a>
+              <button type="button" (click)="remove(yarnType)">{{ 'common.delete' | translate }}</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+</section>

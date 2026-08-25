@@ -1,0 +1,74 @@
+<section class="suppliers">
+  <header>
+    <h2>{{ 'suppliers.title' | translate }}</h2>
+    <a class="btn" routerLink="/suppliers/new">{{ 'suppliers.add' | translate }}</a>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p>{{ 'common.loading' | translate }}</p>
+  } @else if (suppliers().length === 0) {
+    <p>{{ 'suppliers.empty' | translate }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'common.name' | translate }}</th>
+          <th>{{ 'suppliers.phone' | translate }}</th>
+          <th>{{ 'suppliers.address' | translate }}</th>
+          <th class="num">{{ 'suppliers.balance' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (supplier of suppliers(); track supplier.id) {
+          <tr>
+            <td dir="auto">{{ supplier.name }}</td>
+            <td dir="auto">{{ supplier.phone }}</td>
+            <td dir="auto">{{ supplier.address }}</td>
+            <td class="num balance">
+              @if (balanceOf(supplier); as balance) {
+                <span
+                  class="amount"
+                  [class.credit]="balance.balance < 0"
+                  [class.owed]="balance.balance > 0"
+                  [title]="
+                    'suppliers.balanceBreakdown'
+                      | translate
+                        : {
+                            purchases: balance.totalPurchases | number: '1.2-2',
+                            paid: balance.totalPaid | number: '1.2-2',
+                            refunded: balance.totalRefunded | number: '1.2-2'
+                          }
+                  "
+                >
+                  {{ balance.balance | number: '1.2-2' }}
+                  @if (balance.balance < 0) {
+                    <small>{{ 'suppliers.inCredit' | translate }}</small>
+                  } @else if (balance.balance > 0) {
+                    <small>{{ 'suppliers.owed' | translate }}</small>
+                  }
+                </span>
+              } @else {
+                <span class="muted">--</span>
+              }
+            </td>
+            <td class="actions">
+              <a [routerLink]="['/suppliers', supplier.id, 'history']">{{ 'suppliers.viewHistory' | translate }}</a>
+              <a [routerLink]="['/suppliers', supplier.id, 'purchases']">{{ 'suppliers.viewPurchases' | translate }}</a>
+              <a [routerLink]="['/suppliers', supplier.id, 'payments']">{{ 'suppliers.viewPayments' | translate }}</a>
+              <a [routerLink]="['/suppliers', supplier.id, 'refunds']">{{ 'suppliers.viewRefunds' | translate }}</a>
+              <a [routerLink]="['/payments/new']" [queryParams]="{ supplierId: supplier.id }">{{ 'suppliers.recordPayment' | translate }}</a>
+              <a [routerLink]="['/refunds/new']" [queryParams]="{ supplierId: supplier.id }">{{ 'suppliers.recordRefund' | translate }}</a>
+              <a [routerLink]="['/suppliers', supplier.id, 'edit']">{{ 'common.edit' | translate }}</a>
+              <button type="button" (click)="remove(supplier)">{{ 'common.delete' | translate }}</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

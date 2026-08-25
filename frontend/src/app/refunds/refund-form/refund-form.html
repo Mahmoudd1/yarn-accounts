@@ -1,0 +1,59 @@
+<section class="refund-form">
+  <h2>{{ (isEditMode() ? 'refunds.editTitle' : 'refunds.addTitle') | translate }}</h2>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() | translate }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field">
+      <label for="supplierId">{{ 'purchases.supplierLabel' | translate }}</label>
+      <select id="supplierId" formControlName="supplierId" dir="auto">
+        <option [ngValue]="null">{{ 'purchases.selectSupplier' | translate }}</option>
+        @for (supplier of suppliers(); track supplier.id) {
+          <option [ngValue]="supplier.id" dir="auto">{{ supplier.name }}</option>
+        }
+      </select>
+      @if (form.controls.supplierId.invalid && form.controls.supplierId.touched) {
+        <p class="field-error">{{ 'purchases.supplierRequired' | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="amount">{{ 'refunds.amountLabel' | translate }}</label>
+      <input id="amount" type="number" step="any" min="0" formControlName="amount" />
+      @if (form.controls.amount.touched) {
+        @if (form.controls.amount.hasError('required')) {
+          <p class="field-error">{{ 'refunds.amountRequired' | translate }}</p>
+        } @else if (form.controls.amount.hasError('positive')) {
+          <p class="field-error">{{ 'refunds.amountPositive' | translate }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="refundDate">{{ 'refunds.refundDateLabel' | translate }}</label>
+      <input id="refundDate" type="date" formControlName="refundDate" />
+      @if (form.controls.refundDate.invalid && form.controls.refundDate.touched) {
+        <p class="field-error">{{ 'refunds.refundDateRequired' | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="reason">{{ 'refunds.reason' | translate }}</label>
+      <input id="reason" type="text" formControlName="reason" dir="auto" [placeholder]="'refunds.reasonPlaceholder' | translate" />
+    </div>
+
+    <div class="field">
+      <label for="notes">{{ 'common.notes' | translate }}</label>
+      <textarea id="notes" formControlName="notes" dir="auto"></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="submit" [disabled]="submitting()">
+        {{ (submitting() ? 'common.saving' : 'common.save') | translate }}
+      </button>
+      <a routerLink="/refunds">{{ 'common.cancel' | translate }}</a>
+    </div>
+  </form>
+</section>
