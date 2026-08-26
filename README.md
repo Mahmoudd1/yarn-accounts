@@ -101,8 +101,24 @@ Every value below is an environment variable; defaults suit local development.
 | `PORT` | `8080` | HTTP port |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | Comma-separated; empty in prod (same-origin) |
 | `COOKIE_SECURE` | `false` (`true` in prod) | Require HTTPS for the session cookie |
-| `H2_CONSOLE_ENABLED` | `true` (forced off in prod) | The `/h2-console` SQL console |
+| `H2_CONSOLE_ENABLED` | `false` | The `/h2-console` SQL console; opt in locally |
+| `APP_MEMORY_LIMIT` / `DB_MEMORY_LIMIT` | `768m` / `512m` | Container limits; the JVM heap is sized from the app's |
 | `APP_SECURITY_USERS_0_USERNAME` … | – | Accounts, created on first start only |
+| `APP_MEMORY_LIMIT` / `DB_MEMORY_LIMIT` | `768m` / `512m` | Container memory caps; the JVM heap is 65% of the app's |
+| `APP_CPU_LIMIT` / `DB_CPU_LIMIT` | `1.5` / `1.0` | Container CPU caps, in cores |
+| `TOMCAT_MAX_THREADS` | `50` | Concurrent requests served before queueing |
+| `DB_POOL_SIZE` | `10` | Maximum open database connections |
+
+### Safety guard
+
+The app refuses to start against a non-embedded database while development
+settings are active — `ddl-auto` set to `update`/`create`, or the H2 console
+enabled. Those are corrected by the prod profile, but relying on the profile
+alone fails open: run the jar without `SPRING_PROFILES_ACTIVE`, or lose the
+variable on a hosting platform, and you would otherwise get Hibernate rewriting
+the schema and an open SQL console. It also warns when the session cookie is not
+`Secure` against a real database. An embedded H2 datasource is exempt, so local
+development is unaffected.
 
 ### Schema
 

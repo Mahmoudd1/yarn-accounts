@@ -31,14 +31,23 @@ COPY --from=backend /build/target/*.jar app.jar
 RUN chown -R app:app /app
 USER app
 
+# MaxRAMPercentage is the share of the *container* limit the heap may reach.
+# The rest is not spare -- metaspace, code cache, thread stacks and direct
+# buffers all live outside the heap and add up to roughly 250 MB for this app.
+# At 75% of a 768m limit only ~190 MB is left for them, and going over means
+# the kernel kills the JVM with no OutOfMemoryError to explain it. 65% leaves
+# real headroom; raise it only alongside a larger APP_MEMORY_LIMIT.
 ENV SPRING_PROFILES_ACTIVE=prod \
     PORT=8080 \
-    JAVA_OPTS="-XX:MaxRAMPercentage=75"
+    JAVA_OPTS="-XX:MaxRAMPercentage=65"
 
 EXPOSE 8080
 
-# The API health endpoint is public, so it doubles as the container health check.
+# Shell form on purpose: ${PORT} is expanded at runtime, so the probe follows the
+# port the app actually binds. Hardcoding 8080 here would mark the container
+# permanently unhealthy whenever PORT is overridden -- a restart loop under an
+# orchestrator, while the app itself is fine.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-    CMD wget -qO- http://localhost:8080/api/health || exit 1
+    CMD wget -qO- "http://localhost:${PORT}/api/health" || exit 1
 
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]
