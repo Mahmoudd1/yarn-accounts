@@ -175,7 +175,36 @@ Two things to check in the startup log, which reports both explicitly:
 - **Set real passwords** in `.env`. Do not reuse the username as the password.
 - **There is no rate limiting or account lockout.** With three accounts and a
   public address, add fail2ban or a proxy-level rate limit on `/api/auth/login`.
-- **Back up the database.** `docker compose exec db pg_dump -U yarn yarn > backup.sql`
+- **Back up the database.** See below — and test a restore before you need one.
+
+### Backups
+
+```bash
+brew install libpq && brew link --force libpq        # macOS; pg_dump/pg_restore
+
+DATABASE_PUBLIC_URL='postgresql://...' ./scripts/backup-db.sh
+```
+
+Writes a compressed, timestamped dump to `backups/` (gitignored). On Railway,
+take `DATABASE_PUBLIC_URL` from the Postgres service's Variables tab — the
+internal `*.railway.internal` host only resolves inside Railway's network, and
+the script rejects it with a reminder. `pg_dump` must be at least the server's
+major version.
+
+Restoring is destructive and asks for confirmation:
+
+```bash
+CONFIRM=yes DATABASE_PUBLIC_URL='postgresql://...' ./scripts/restore-db.sh backups/FILE.dump
+```
+
+With Docker Compose instead of a managed database:
+
+```bash
+docker compose exec db pg_dump -U yarn --format=custom yarn > backup.dump
+```
+
+A backup nobody has restored is a guess. Restore one into a scratch database
+occasionally and confirm the row counts.
 
 ### Configuration
 
