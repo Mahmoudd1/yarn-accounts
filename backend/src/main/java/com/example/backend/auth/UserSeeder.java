@@ -36,6 +36,20 @@ public class UserSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        if (properties.getUsers().isEmpty()) {
+            long existing = userRepository.count();
+            if (existing == 0) {
+                // Nothing configured and nothing in the database: every login will be
+                // rejected. Say so plainly -- otherwise this looks like a wrong password.
+                log.error("No logins are configured and none exist in the database, so nobody can sign in. "
+                        + "Set app.security.users[0].username / .password (environment: "
+                        + "APP_SECURITY_USERS_0_USERNAME, APP_SECURITY_USERS_0_PASSWORD) and restart.");
+            } else {
+                log.info("No logins configured; using the {} account(s) already in the database.", existing);
+            }
+            return;
+        }
+
         for (AppSecurityProperties.SeedUser seed : properties.getUsers()) {
             if (seed.getUsername() == null || seed.getUsername().isBlank()) {
                 continue;
@@ -52,6 +66,12 @@ public class UserSeeder implements ApplicationRunner {
                 user.setEnabled(true);
                 userRepository.save(user);
                 log.info("Created login '{}'", username);
+            } else {
+                // The common deployment surprise: a password changed in configuration
+                // after the account exists has no effect, because seeding never
+                // overwrites. Make that explicit instead of silently doing nothing.
+                log.info("Login '{}' already exists; its configured password was NOT applied. "
+                        + "To change it, delete the row from APP_USER and restart.", username);
             }
 
             warnIfPasswordEqualsUsername(username, seed.getPassword());

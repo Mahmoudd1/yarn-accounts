@@ -76,6 +76,64 @@ docker compose up -d --build
 The app is then on `http://localhost:8080` (change `APP_PORT` to move it), with
 Postgres in a second container and its data in the `db-data` volume.
 
+### Railway
+
+Railway builds the same `Dockerfile` and ignores `docker-compose.yml`, so the
+Postgres service and the environment variables are wired up in the dashboard
+instead. `railway.json` pins the builder, the health check and a single replica.
+
+1. **Create the project.** Push this repo to GitHub, then *New Project → Deploy
+   from GitHub repo*. Leave the root directory at `/` — the Dockerfile expects
+   the repository root as its build context. (CLI equivalent: `npm i -g
+   @railway/cli && railway login && railway init && railway up`.)
+2. **Add the database.** *New → Database → Add PostgreSQL* in the same project.
+3. **Wire the app to it.** Railway's Postgres exposes `DATABASE_URL` in
+   `postgresql://…` form, which JDBC cannot parse, so build the JDBC URL from
+   the individual variables rather than referencing `DATABASE_URL` directly. In
+   the app service's *Variables*:
+
+   ```
+   DATABASE_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}
+   DATABASE_USERNAME=${{Postgres.PGUSER}}
+   DATABASE_PASSWORD=${{Postgres.PGPASSWORD}}
+   SPRING_PROFILES_ACTIVE=prod
+   COOKIE_SECURE=true
+   APP_SECURITY_USERS_0_USERNAME=...
+   APP_SECURITY_USERS_0_PASSWORD=...
+   APP_SECURITY_USERS_0_DISPLAYNAME=...
+   APP_SECURITY_USERS_1_USERNAME=...
+   APP_SECURITY_USERS_1_PASSWORD=...
+   APP_SECURITY_USERS_1_DISPLAYNAME=...
+   APP_SECURITY_USERS_2_USERNAME=...
+   APP_SECURITY_USERS_2_PASSWORD=...
+   APP_SECURITY_USERS_2_DISPLAYNAME=...
+   ```
+
+   `${{Postgres.*}}` resolves over Railway's private network, so the database is
+   never exposed publicly. Rename the reference if the service is not called
+   `Postgres`.
+4. **Generate a domain.** *Settings → Networking → Generate Domain*. Do not set
+   `PORT`: Railway injects it and the app binds whatever it is given.
+5. **Deploy.** Flyway creates the schema on first boot and the three accounts are
+   seeded once. Watch the deploy log for `Created login '…'`.
+
+Notes specific to Railway:
+
+- **TLS is handled at the edge**, so `COOKIE_SECURE=true` is correct here. The
+  prod profile already trusts `X-Forwarded-Proto`, so the app sees the original
+  `https://` request.
+- **Resource limits come from the plan**, not from `docker-compose.yml`. The JVM
+  reads whatever cgroup limit Railway applies, so `MaxRAMPercentage=65` sizes the
+  heap correctly without further configuration.
+- **Keep `numReplicas` at 1.** Sessions live in the app's memory, so a second
+  replica would sign users out whenever a request landed on the other instance.
+- **`SPRING_PROFILES_ACTIVE=prod` is not optional here.** The Dockerfile sets it,
+  but if it is ever overridden the safety guard aborts the deploy with *Refusing
+  to start against a non-embedded database* rather than letting Hibernate touch
+  the Railway database.
+- **Back up the database** — Railway's own backups are a paid feature; otherwise
+  `railway connect Postgres` and `pg_dump` on a schedule.
+
 ### Before you expose it to the internet
 
 - **Put HTTPS in front of it.** Terminate TLS at a reverse proxy (Caddy, nginx,
@@ -104,7 +162,6 @@ Every value below is an environment variable; defaults suit local development.
 | `H2_CONSOLE_ENABLED` | `false` | The `/h2-console` SQL console; opt in locally |
 | `APP_MEMORY_LIMIT` / `DB_MEMORY_LIMIT` | `768m` / `512m` | Container limits; the JVM heap is sized from the app's |
 | `APP_SECURITY_USERS_0_USERNAME` … | – | Accounts, created on first start only |
-| `APP_MEMORY_LIMIT` / `DB_MEMORY_LIMIT` | `768m` / `512m` | Container memory caps; the JVM heap is 65% of the app's |
 | `APP_CPU_LIMIT` / `DB_CPU_LIMIT` | `1.5` / `1.0` | Container CPU caps, in cores |
 | `TOMCAT_MAX_THREADS` | `50` | Concurrent requests served before queueing |
 | `DB_POOL_SIZE` | `10` | Maximum open database connections |
