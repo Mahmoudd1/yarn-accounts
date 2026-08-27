@@ -134,6 +134,36 @@ Notes specific to Railway:
 - **Back up the database** — Railway's own backups are a paid feature; otherwise
   `railway connect Postgres` and `pg_dump` on a schedule.
 
+### Deploying to a platform (Railway, Render, Fly, ...)
+
+`docker-compose.yml` is **not** used by these platforms — they build the
+`Dockerfile` and take configuration from their own environment-variable
+settings, so everything the compose file declares (accounts, database wiring,
+memory limits) must be set there instead:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | A **JDBC** URL: `jdbc:postgresql://HOST:PORT/DATABASE`. Managed databases usually publish `postgresql://user:pass@host/db`, which Spring cannot use as-is. |
+| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | From the managed database |
+| `APP_SECURITY_USERS_0_USERNAME` / `APP_SECURITY_USERS_0_PASSWORD` | First login; repeat with `_1_` and `_2_` for the others |
+| `SPRING_PROFILES_ACTIVE` | `prod` (already set in the Dockerfile) |
+
+On Railway, reference the database service rather than pasting values:
+
+```
+DATABASE_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}
+DATABASE_USERNAME=${{Postgres.PGUSER}}
+DATABASE_PASSWORD=${{Postgres.PGPASSWORD}}
+```
+
+Two things to check in the startup log, which reports both explicitly:
+
+- **No accounts.** With no `APP_SECURITY_USERS_*` variables the seeder creates
+  nothing and every login is rejected — indistinguishable from a wrong password
+  in the browser.
+- **No `DATABASE_URL`.** The app falls back to a local H2 file *inside the
+  container*, which is wiped on every redeploy, taking your data with it.
+
 ### Before you expose it to the internet
 
 - **Put HTTPS in front of it.** Terminate TLS at a reverse proxy (Caddy, nginx,
