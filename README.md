@@ -206,6 +206,35 @@ docker compose exec db pg_dump -U yarn --format=custom yarn > backup.dump
 A backup nobody has restored is a guess. Restore one into a scratch database
 occasionally and confirm the row counts.
 
+### Moving local data to a deployed database
+
+Data entered against the local H2 database can be copied into the deployed
+Postgres one. The schema must already exist there (Flyway applies it on first
+start).
+
+```bash
+# 1. Stop the local app -- H2 allows only one connection to the file.
+# 2. Export (H2_JAR is in ~/.m2, e.g. .../com/h2database/h2/2.4.240/h2-2.4.240.jar)
+java -cp "$H2_JAR" scripts/ExportH2Data.java \
+     "jdbc:h2:file:$PWD/backend/data/backenddb" data-export.sql
+
+# 3. Load it
+psql "$DATABASE_PUBLIC_URL" -f data-export.sql
+```
+
+The export preserves primary keys, because purchases, payments and refunds
+reference them; every statement is `ON CONFLICT (id) DO NOTHING`, so re-running
+the load cannot duplicate rows; and it advances each identity sequence past the
+copied ids, without which the app's next insert would reuse id 1 and fail.
+
+`app_user` is not exported — logins belong to their environment and come from
+configuration there.
+
+The exporter lists the columns each table should have rather than reading them
+from H2. A long-lived local database run with `ddl-auto=update` accumulates
+columns that were dropped from the entities (H2 never removes them), and
+selecting those would fail the load. Any it finds are reported and skipped.
+
 ### Configuration
 
 Every value below is an environment variable; defaults suit local development.
