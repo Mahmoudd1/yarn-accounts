@@ -39,7 +39,7 @@
 
     <div class="field">
       <label for="quantity">{{ 'purchases.quantityLabel' | translate }}</label>
-      <input id="quantity" type="number" step="any" min="0" formControlName="quantity" />
+      <input id="quantity" type="text" appNumeric formControlName="quantity" />
       @if (form.controls.quantity.touched) {
         @if (form.controls.quantity.hasError('required')) {
           <p class="field-error">{{ 'purchases.quantityRequired' | translate }}</p>
@@ -51,7 +51,7 @@
 
     <div class="field">
       <label for="unitPrice">{{ 'purchases.unitPriceLabel' | translate }}</label>
-      <input id="unitPrice" type="number" step="any" min="0" formControlName="unitPrice" />
+      <input id="unitPrice" type="text" appNumeric formControlName="unitPrice" />
       @if (form.controls.unitPrice.touched) {
         @if (form.controls.unitPrice.hasError('required')) {
           <p class="field-error">{{ 'purchases.unitPriceRequired' | translate }}</p>
@@ -63,7 +63,7 @@
 
     <div class="field">
       <label for="transportFee">{{ 'purchases.transportFee' | translate }}</label>
-      <input id="transportFee" type="number" step="any" min="0" formControlName="transportFee" />
+      <input id="transportFee" type="text" appNumeric formControlName="transportFee" />
       @if (form.controls.transportFee.hasError('min') && form.controls.transportFee.touched) {
         <p class="field-error">{{ 'purchases.transportFeeNegative' | translate }}</p>
       }

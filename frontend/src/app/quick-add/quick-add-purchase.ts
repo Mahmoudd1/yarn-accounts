@@ -15,6 +15,7 @@ import { PurchaseService } from '../purchases/purchase.service';
 import { ComboBox } from '../shared/combo-box/combo-box';
 import { SupplierService } from '../suppliers/supplier.service';
 import { YarnTypeService } from '../yarn-types/yarn-type.service';
+import { NumericInput } from '../shared/numeric-input';
 
 /** Local calendar date as yyyy-MM-dd (toISOString would shift by timezone). */
 function today(): string {
@@ -34,7 +35,7 @@ function positive(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-quick-add-purchase',
-  imports: [ReactiveFormsModule, RouterLink, DecimalPipe, ComboBox, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, DecimalPipe, ComboBox, TranslatePipe, NumericInput],
   templateUrl: './quick-add-purchase.html',
   styleUrl: './quick-add-purchase.css',
 })

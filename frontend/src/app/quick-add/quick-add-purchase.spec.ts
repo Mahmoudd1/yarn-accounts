@@ -115,6 +115,54 @@ describe('QuickAddPurchase', () => {
     expect(fixture.nativeElement.querySelector('.new-hint')).toBeNull();
   });
 
+  it('accepts Arabic-Indic digits in the numeric fields', () => {
+    const fixture = setup(vi.fn());
+    const form = fixture.componentInstance['form'];
+
+    // The whole reason these are not type="number": a browser rejects these
+    // keystrokes outright, so the field looked broken on an Arabic keyboard.
+    type(fixture, 'quantity', '١٠');
+    type(fixture, 'unitPrice', '١٢٫٥');
+    type(fixture, 'transportFee', '٣٠');
+
+    expect(form.controls.quantity.value).toBe(10);
+    expect(form.controls.unitPrice.value).toBe(12.5);
+    expect(form.controls.transportFee.value).toBe(30);
+    expect(fixture.componentInstance['totalCost']()).toBe(155);
+  });
+
+  it('normalises what was typed in place, so the field shows ASCII digits', () => {
+    const fixture = setup(vi.fn());
+    const input = type(fixture, 'quantity', '٤٥');
+    expect(input.value).toBe('45');
+  });
+
+  it('leaves a half-typed or blank value as null rather than NaN', () => {
+    const fixture = setup(vi.fn());
+    const form = fixture.componentInstance['form'];
+
+    type(fixture, 'quantity', '');
+    expect(form.controls.quantity.value).toBeNull();
+
+    type(fixture, 'quantity', '-');
+    expect(form.controls.quantity.value).toBeNull();
+    expect(fixture.componentInstance['totalCost']()).toBe(0);
+  });
+
+  it('still rejects a negative quantity typed in Arabic digits', () => {
+    const quickAdd = vi.fn();
+    const fixture = setup(quickAdd);
+
+    type(fixture, 'supplierName', 'Some Supplier');
+    type(fixture, 'yarnTypeName', 'Some Yarn');
+    type(fixture, 'quantity', '-٥');
+    type(fixture, 'unitPrice', '١٠');
+    fixture.componentInstance.submit();
+
+    expect(fixture.componentInstance['form'].controls.quantity.value).toBe(-5);
+    expect(fixture.componentInstance['form'].controls.quantity.hasError('positive')).toBe(true);
+  });
+
   it('previews the total cost live as quantity, price and fee change', () => {
     const fixture = setup(vi.fn());
 

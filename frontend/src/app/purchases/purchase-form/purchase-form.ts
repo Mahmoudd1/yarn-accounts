@@ -15,6 +15,7 @@ import { SupplierService } from '../../suppliers/supplier.service';
 import { YarnType } from '../../yarn-types/yarn-type.model';
 import { YarnTypeService } from '../../yarn-types/yarn-type.service';
 import { PurchaseService } from '../purchase.service';
+import { NumericInput } from '../../shared/numeric-input';
 
 /** Quantity must be strictly positive; Validators.min(0) would let 0 through. */
 function positive(control: AbstractControl): ValidationErrors | null {
@@ -27,7 +28,7 @@ function positive(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-purchase-form',
-  imports: [ReactiveFormsModule, RouterLink, DecimalPipe, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, DecimalPipe, TranslatePipe, NumericInput],
   templateUrl: './purchase-form.html',
   styleUrl: './purchase-form.css',
 })

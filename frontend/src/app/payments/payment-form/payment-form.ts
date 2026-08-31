@@ -12,6 +12,7 @@ import { apiErrorMessage } from '../../core/api-error';
 import { Supplier } from '../../suppliers/supplier.model';
 import { SupplierService } from '../../suppliers/supplier.service';
 import { PaymentService } from '../payment.service';
+import { NumericInput } from '../../shared/numeric-input';
 
 /** Amount must be strictly positive; Validators.min(0) would let 0 through. */
 function positive(control: AbstractControl): ValidationErrors | null {
@@ -24,7 +25,7 @@ function positive(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-payment-form',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, NumericInput],
   templateUrl: './payment-form.html',
   styleUrl: './payment-form.css',
 })

@@ -21,7 +21,7 @@
 
     <div class="field">
       <label for="amount">{{ 'payments.amountLabel' | translate }}</label>
-      <input id="amount" type="number" step="any" min="0" formControlName="amount" />
+      <input id="amount" type="text" appNumeric formControlName="amount" />
       @if (form.controls.amount.touched) {
         @if (form.controls.amount.hasError('required')) {
           <p class="field-error">{{ 'payments.amountRequired' | translate }}</p>
