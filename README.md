@@ -179,17 +179,19 @@ Two things to check in the startup log, which reports both explicitly:
 
 ### Backups
 
-```bash
-brew install libpq && brew link --force libpq        # macOS; pg_dump/pg_restore
+Requires the Postgres client tools (`brew install libpq` on macOS — the scripts
+find it even though Homebrew keeps it off the PATH).
 
-DATABASE_PUBLIC_URL='postgresql://...' ./scripts/backup-db.sh
+```bash
+DATABASE_PUBLIC_URL='postgresql://...' ./scripts/backup-db.sh [output-dir]
 ```
 
-Writes a compressed, timestamped dump to `backups/` (gitignored). On Railway,
-take `DATABASE_PUBLIC_URL` from the Postgres service's Variables tab — the
-internal `*.railway.internal` host only resolves inside Railway's network, and
-the script rejects it with a reminder. `pg_dump` must be at least the server's
-major version.
+Writes a compressed, timestamped dump (default `./backups/`, gitignored) and
+keeps the most recent `KEEP` files, 12 by default. The URL comes from the
+environment so it stays out of shell history. On Railway use
+`DATABASE_PUBLIC_URL` from the Postgres service's Variables tab; the internal
+`*.railway.internal` host resolves only inside Railway's network and the script
+rejects it with a reminder.
 
 Restoring is destructive and asks for confirmation:
 
@@ -197,14 +199,21 @@ Restoring is destructive and asks for confirmation:
 CONFIRM=yes DATABASE_PUBLIC_URL='postgresql://...' ./scripts/restore-db.sh backups/FILE.dump
 ```
 
-With Docker Compose instead of a managed database:
-
-```bash
-docker compose exec db pg_dump -U yarn --format=custom yarn > backup.dump
-```
-
 A backup nobody has restored is a guess. Restore one into a scratch database
-occasionally and confirm the row counts.
+occasionally and compare row counts against the source.
+
+### Workflow: seed locally, deploy, then back up monthly
+
+1. **Enter the starting data locally** through the UI at `http://localhost:4200`.
+2. **Export and load it** into the deployed database, once the server is up and
+   Flyway has created the schema — see below.
+3. **Back up monthly** from the server with `scripts/backup-db.sh`.
+
+After step 2 the server is the source of truth. Continuing to enter data locally
+and re-exporting risks colliding ids, because both databases would be assigning
+them independently. If you do need to re-run the export later it is safe — every
+statement is `ON CONFLICT (id) DO NOTHING` — but only rows created locally
+before the ids diverged will still line up.
 
 ### Moving local data to a deployed database
 

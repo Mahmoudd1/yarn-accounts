@@ -12,6 +12,14 @@ set -euo pipefail
 FILE="${1:-}"
 URL="${DATABASE_PUBLIC_URL:-}"
 
+# Same keg-only handling as the backup script.
+for candidate in /opt/homebrew/opt/libpq/bin /usr/local/opt/libpq/bin; do
+    if [ -x "$candidate/pg_restore" ]; then
+        PATH="$candidate:$PATH"
+        break
+    fi
+done
+
 if [ -z "$FILE" ] || [ -z "$URL" ]; then
     echo "usage: CONFIRM=yes DATABASE_PUBLIC_URL='postgresql://...' $0 <dump-file>" >&2
     exit 2
