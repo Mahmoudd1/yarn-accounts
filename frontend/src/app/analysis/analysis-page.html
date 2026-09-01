@@ -1,0 +1,140 @@
+<section class="analysis">
+  <header>
+    <h2>{{ 'analysis.title' | translate }}</h2>
+    <p class="subtitle">{{ 'analysis.subtitle' | translate }}</p>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p>{{ 'common.loading' | translate }}</p>
+  } @else if (rows().length === 0) {
+    <p>{{ 'yarnTypes.empty' | translate }}</p>
+  } @else if (purchased().length === 0) {
+    <p>{{ 'analysis.nothingBought' | translate }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'purchases.yarnType' | translate }}</th>
+          <th class="num">{{ 'history.totalQuantity' | translate }}</th>
+          <th class="num">{{ 'purchases.totalCost' | translate }}</th>
+          <th class="num">{{ 'analysis.effectiveUnitCost' | translate }}</th>
+          <th class="num">{{ 'analysis.priceRange' | translate }}</th>
+          <th>{{ 'analysis.bestSupplier' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of purchased(); track row.yarnTypeId) {
+          <tr [class.selected]="row.yarnTypeId === selectedId()">
+            <td dir="auto">{{ row.yarnTypeName }}</td>
+            <td class="num">
+              {{ row.totalQuantity | number: '1.0-4' }}
+              @if (row.defaultUnit) {
+                <span class="unit" dir="auto">{{ row.defaultUnit }}</span>
+              }
+            </td>
+            <td class="num">{{ row.totalCost | number: '1.2-2' }}</td>
+            <td class="num">{{ row.effectiveUnitCost | number: '1.2-4' }}</td>
+            <td class="num">
+              @if (row.minUnitPrice !== null) {
+                {{ row.minUnitPrice | number: '1.2-4' }} – {{ row.maxUnitPrice | number: '1.2-4' }}
+                @if (spread(row); as gap) {
+                  <small class="spread">{{ 'analysis.spread' | translate: { amount: (gap | number: '1.2-4') } }}</small>
+                }
+              }
+            </td>
+            <td dir="auto">
+              @if (row.bestSupplier; as best) {
+                <span class="best">{{ best.supplierName }}</span>
+                <small>{{ best.effectiveUnitCost | number: '1.2-4' }}</small>
+                @if (row.supplierCount === 1) {
+                  <small class="only">{{ 'analysis.onlySupplier' | translate }}</small>
+                }
+              }
+            </td>
+            <td class="actions">
+              <button type="button" (click)="select(row.yarnTypeId)">
+                {{
+                  (row.yarnTypeId === selectedId() ? 'analysis.hideSuppliers' : 'analysis.compare')
+                    | translate
+                }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (selected(); as chosen) {
+      <section class="detail">
+        <h3 dir="auto">
+          {{ 'analysis.suppliersFor' | translate: { name: chosen.yarnTypeName } }}
+        </h3>
+
+        @if (suppliersLoading()) {
+          <p>{{ 'common.loading' | translate }}</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>{{ 'purchases.supplier' | translate }}</th>
+                <th class="num">{{ 'analysis.effectiveUnitCost' | translate }}</th>
+                <th class="num">{{ 'analysis.avgUnitPrice' | translate }}</th>
+                <th class="num">{{ 'analysis.priceRange' | translate }}</th>
+                <th class="num">{{ 'analysis.lastPrice' | translate }}</th>
+                <th class="num">{{ 'history.totalQuantity' | translate }}</th>
+                <th class="num">{{ 'history.purchaseCount' | translate }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (supplier of suppliers(); track supplier.supplierId; let first = $first) {
+                <tr [class.best-row]="first">
+                  <td dir="auto">
+                    {{ supplier.supplierName }}
+                    @if (first) {
+                      <span class="badge">{{ 'analysis.best' | translate }}</span>
+                    }
+                  </td>
+                  <td class="num strong">{{ supplier.effectiveUnitCost | number: '1.2-4' }}</td>
+                  <td class="num">{{ supplier.avgUnitPrice | number: '1.2-4' }}</td>
+                  <td class="num">
+                    {{ supplier.minUnitPrice | number: '1.2-4' }} –
+                    {{ supplier.maxUnitPrice | number: '1.2-4' }}
+                  </td>
+                  <td class="num">
+                    {{ supplier.lastUnitPrice | number: '1.2-4' }}
+                    <small>{{ supplier.lastPurchaseDate | date: 'mediumDate' }}</small>
+                  </td>
+                  <td class="num">{{ supplier.totalQuantity | number: '1.0-4' }}</td>
+                  <td class="num">{{ supplier.purchaseCount | number }}</td>
+                  <td class="actions">
+                    <a [routerLink]="['/suppliers', supplier.supplierId, 'purchases']">
+                      {{ 'suppliers.viewPurchases' | translate }}
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="note">{{ 'analysis.rankingNote' | translate }}</p>
+        }
+      </section>
+    }
+  }
+
+  @if (neverPurchased().length > 0) {
+    <section class="never">
+      <h3>{{ 'analysis.neverBought' | translate }}</h3>
+      <ul>
+        @for (row of neverPurchased(); track row.yarnTypeId) {
+          <li dir="auto">{{ row.yarnTypeName }}</li>
+        }
+      </ul>
+    </section>
+  }
+</section>

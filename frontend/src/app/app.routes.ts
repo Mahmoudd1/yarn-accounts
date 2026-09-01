@@ -104,6 +104,16 @@ export const routes: Routes = [
     loadComponent: () => import('./payments/payment-form/payment-form').then((m) => m.PaymentForm),
   },
   {
+    path: 'analysis',
+    canActivate: [authGuard],
+    loadComponent: () => import('./analysis/analysis-page').then((m) => m.AnalysisPage),
+  },
+  {
+    path: 'analysis/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./analysis/analysis-page').then((m) => m.AnalysisPage),
+  },
+  {
     path: 'refunds',
     canActivate: [authGuard],
     data: { scope: 'all' },

@@ -49,3 +49,25 @@ td {
 .error {
   color: #b00020;
 }
+
+th.num,
+td.num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+td .unit {
+  margin-inline-start: 0.3rem;
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.muted {
+  opacity: 0.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}

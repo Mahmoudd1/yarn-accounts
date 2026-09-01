@@ -69,3 +69,32 @@ tfoot td {
 .error {
   color: #b00020;
 }
+
+/* Per-yarn-type breakdown under the ledger. */
+.yarn-totals {
+  margin-top: 1.25rem;
+}
+
+.yarn-totals h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.totals-table {
+  width: auto;
+  min-width: min(100%, 34rem);
+  border: 1px solid #eee;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.totals-table th,
+.totals-table td {
+  padding: 0.4rem 0.75rem;
+}
+
+.totals-table thead th {
+  background: #fafafa;
+  font-size: 0.8rem;
+  color: #444;
+}

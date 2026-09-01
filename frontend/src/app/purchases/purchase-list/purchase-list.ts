@@ -64,6 +64,27 @@ export class PurchaseList implements OnInit {
     this.purchases().reduce((sum, purchase) => sum + (purchase.totalCost ?? 0), 0),
   );
 
+  /**
+   * Quantity and spend per yarn type for the rows on screen. Quantities are only
+   * summed within a yarn type, never across them: different types are measured
+   * in different units, so a combined quantity would be meaningless.
+   */
+  protected readonly totalsByYarnType = computed(() => {
+    const totals = new Map<string, { yarnType: string; quantity: number; cost: number; count: number }>();
+    for (const purchase of this.purchases()) {
+      const key = purchase.yarnTypeName ?? '';
+      const row = totals.get(key) ?? { yarnType: key, quantity: 0, cost: 0, count: 0 };
+      row.quantity += Number(purchase.quantity) || 0;
+      row.cost += Number(purchase.totalCost) || 0;
+      row.count += 1;
+      totals.set(key, row);
+    }
+    return [...totals.values()].sort((a, b) => a.yarnType.localeCompare(b.yarnType));
+  });
+
+  /** Only worth showing the breakdown when more than one type is listed. */
+  protected readonly showYarnTypeTotals = computed(() => this.totalsByYarnType().length > 1);
+
   private filterId: number | null = null;
 
   ngOnInit(): void {

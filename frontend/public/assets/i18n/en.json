@@ -7,7 +7,8 @@
     "payments": "Payments",
     "refunds": "Refunds",
     "label": "Main navigation",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "analysis": "Analysis"
   },
   "app": {
     "backendStatus": "Backend: {{status}}",
@@ -106,7 +107,8 @@
     "loadError": "Could not load purchases.",
     "loadOneError": "Could not load purchase.",
     "deleteError": "Could not delete purchase.",
-    "saveError": "Could not save purchase. Check the form and try again."
+    "saveError": "Could not save purchase. Check the form and try again.",
+    "totalsByYarnType": "Totals by yarn type"
   },
   "payments": {
     "title": "Payments",
@@ -218,5 +220,25 @@
     "signIn": "Sign in",
     "signingIn": "Signing in...",
     "failed": "Could not sign in. Check your username and password."
+  },
+  "analysis": {
+    "title": "Price analysis",
+    "subtitle": "What each yarn type has cost, and which supplier gives the best price.",
+    "bestSupplier": "Best supplier",
+    "best": "best",
+    "compare": "Compare suppliers",
+    "comparePrices": "Compare prices",
+    "hideSuppliers": "Hide",
+    "suppliersFor": "Suppliers for {{name}}",
+    "effectiveUnitCost": "Cost per unit",
+    "avgUnitPrice": "Avg unit price",
+    "priceRange": "Price range",
+    "lastPrice": "Last price",
+    "spread": "spread {{amount}}",
+    "onlySupplier": "only supplier",
+    "neverBought": "Not purchased yet",
+    "nothingBought": "No purchases recorded yet, so there is nothing to compare.",
+    "rankingNote": "Ranked by cost per unit, which includes transport: a low unit price with heavy transport is not the cheaper deal. Average unit price excludes transport and is weighted by quantity.",
+    "loadError": "Could not load the analysis."
   }
 }

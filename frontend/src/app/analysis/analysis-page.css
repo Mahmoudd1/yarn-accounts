@@ -1,0 +1,128 @@
+.analysis {
+  max-width: 1200px;
+  margin: 2rem auto;
+  font-family: sans-serif;
+}
+
+.subtitle {
+  margin-top: 0.25rem;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: start;
+  padding: 0.5rem;
+  border-bottom: 1px solid #ddd;
+  vertical-align: top;
+}
+
+th.num,
+td.num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+tr.selected {
+  background: #f2f7fd;
+}
+
+td .unit,
+td small {
+  display: block;
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.spread {
+  color: #a15c00;
+}
+
+.best {
+  font-weight: bold;
+  color: #1b6b36;
+}
+
+.only {
+  color: #a15c00;
+}
+
+.actions button {
+  padding: 0.3rem 0.7rem;
+  font: inherit;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.actions button:hover {
+  background: #f0f0f0;
+}
+
+/* --- supplier comparison --- */
+.detail {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #dbe7f5;
+  border-radius: 8px;
+  background: #fafcff;
+}
+
+.detail h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.best-row {
+  background: #f1faf3;
+}
+
+.badge {
+  display: inline-block;
+  margin-inline-start: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: #dff3e4;
+  color: #1b6b36;
+  font-size: 0.7rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+td.strong {
+  font-weight: bold;
+}
+
+.note {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.never {
+  margin-top: 1.5rem;
+}
+
+.never h3 {
+  font-size: 0.95rem;
+  margin-bottom: 0.35rem;
+}
+
+.never ul {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.error {
+  color: #b00020;
+}

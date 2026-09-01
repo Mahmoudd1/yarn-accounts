@@ -18,6 +18,8 @@
         <tr>
           <th>{{ 'common.name' | translate }}</th>
           <th>{{ 'yarnTypes.defaultUnit' | translate }}</th>
+          <th class="num">{{ 'history.totalQuantity' | translate }}</th>
+          <th class="num">{{ 'purchases.totalCost' | translate }}</th>
           <th>{{ 'common.notes' | translate }}</th>
           <th></th>
         </tr>
@@ -27,8 +29,21 @@
           <tr>
             <td dir="auto">{{ yarnType.name }}</td>
             <td dir="auto">{{ yarnType.defaultUnit }}</td>
+            @if (totalsFor(yarnType); as totals) {
+              <td class="num">
+                {{ totals.totalQuantity | number: '1.0-4' }}
+                @if (yarnType.defaultUnit) {
+                  <span class="unit" dir="auto">{{ yarnType.defaultUnit }}</span>
+                }
+              </td>
+              <td class="num">{{ totals.totalCost | number: '1.2-2' }}</td>
+            } @else {
+              <td class="num muted">--</td>
+              <td class="num muted">--</td>
+            }
             <td dir="auto">{{ yarnType.notes }}</td>
             <td class="actions">
+              <a [routerLink]="['/analysis', yarnType.id]">{{ 'analysis.comparePrices' | translate }}</a>
               <a [routerLink]="['/yarn-types', yarnType.id, 'purchases']">{{ 'yarnTypes.viewPurchases' | translate }}</a>
               <a [routerLink]="['/yarn-types', yarnType.id, 'edit']">{{ 'common.edit' | translate }}</a>
               <button type="button" (click)="remove(yarnType)">{{ 'common.delete' | translate }}</button>
