@@ -5,8 +5,9 @@ backend/application-local.properties
 .env
 !.env.example
 
-# Database dumps: real business data, never committed.
+# Database dumps and recovery copies: real business data, never committed.
 backups/
+recovery/
 
 # --- Local database -----------------------------------------------------------
 # H2 file store: real supplier/purchase data and the password hashes.
