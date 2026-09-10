@@ -1,8 +1,5 @@
 package com.example.backend;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
@@ -10,67 +7,70 @@ import org.springframework.context.ApplicationListener;
 import org.springframework.core.env.ConfigurableEnvironment;
 
 /**
- * Refuses to start with development defaults against a real database.
+ * Startup guard for the settings that data loss depends on.
  *
- * <p>The development defaults are convenient but dangerous: Hibernate rewriting
- * the schema on startup, and an open SQL console. They are corrected by the prod
- * profile, but relying on that fails open -- run the jar without
- * {@code SPRING_PROFILES_ACTIVE}, or lose the variable on a hosting platform,
- * and the app would quietly come up in the dangerous configuration.
+ * <p>Runs on {@link ApplicationEnvironmentPreparedEvent}: after all property
+ * sources resolve, but before the context refreshes, so a misconfiguration stops
+ * the app rather than surfacing as odd behaviour later.
  *
- * <p>This runs on {@link ApplicationEnvironmentPreparedEvent}: after all property
- * sources are resolved, but before the context refreshes -- so before Hibernate
- * could alter a single table.
- *
- * <p>An embedded H2 datasource is left alone entirely; that is development.
+ * <p>An earlier version of this application fell back to a local file database
+ * when {@code DATABASE_URL} was absent. A deployment missing that variable then
+ * started up looking perfectly healthy while writing to container storage that
+ * is destroyed on every redeploy. There is no fallback any more, and this check
+ * turns the resulting failure into an explanation.
  */
 public class DeploymentSafetyCheck implements ApplicationListener<ApplicationEnvironmentPreparedEvent> {
 
     private static final Logger log = LoggerFactory.getLogger(DeploymentSafetyCheck.class);
-    private static final Set<String> SCHEMA_MUTATING = Set.of("update", "create", "create-drop");
 
     @Override
     public void onApplicationEvent(ApplicationEnvironmentPreparedEvent event) {
         ConfigurableEnvironment environment = event.getEnvironment();
-        String url = environment.getProperty("spring.datasource.url", "");
+        String url = resolveDatasourceUrl(environment);
 
-        // No URL yet, or embedded H2: this is local development or a test.
-        if (url.isBlank() || url.startsWith("jdbc:h2:")) {
-            return;
+        if (url.isBlank()) {
+            throw new IllegalStateException("""
+                    No database configured. Set DATABASE_URL to a PostgreSQL JDBC URL, for example:
+                      DATABASE_URL=jdbc:postgresql://localhost:5432/yarn
+                      DATABASE_USERNAME=yarn
+                      DATABASE_PASSWORD=...
+                    Managed providers usually publish postgresql://user:pass@host/db, which is not a
+                    JDBC URL: it needs the jdbc: prefix, with the credentials given separately.""");
         }
 
-        List<String> problems = new ArrayList<>();
-
-        String ddlAuto = environment.getProperty("spring.jpa.hibernate.ddl-auto", "none");
-        if (SCHEMA_MUTATING.contains(ddlAuto)) {
-            problems.add("spring.jpa.hibernate.ddl-auto=" + ddlAuto
-                    + " would let Hibernate alter this database's schema on startup. "
-                    + "Use 'validate' and manage the schema with migrations.");
+        if (!url.startsWith("jdbc:postgresql:")) {
+            // H2 is test-only now, so anything else here is a configuration mistake
+            // rather than a deliberate choice.
+            throw new IllegalStateException(
+                    "DATABASE_URL must be a PostgreSQL JDBC URL (jdbc:postgresql://...), but was: "
+                            + describe(url));
         }
 
-        if (Boolean.TRUE.equals(environment.getProperty("spring.h2.console.enabled", Boolean.class, false))) {
-            problems.add("spring.h2.console.enabled=true exposes a SQL console. Set it to false.");
-        }
-
-        if (!problems.isEmpty()) {
-            throw new IllegalStateException(String.format(
-                    "Refusing to start against a non-embedded database (%s) with development settings:%n  - %s%n"
-                            + "Set SPRING_PROFILES_ACTIVE=prod, or correct these properties individually.",
-                    describe(url), String.join(System.lineSeparator() + "  - ", problems)));
-        }
-
-        // Not fatal: a LAN deployment behind no TLS is a legitimate choice, but it
-        // should never be an accident.
         boolean secureCookie = Boolean.TRUE.equals(
                 environment.getProperty("server.servlet.session.cookie.secure", Boolean.class, false));
         if (!secureCookie) {
-            log.warn("Session cookie is not marked Secure while running against {}. "
-                    + "Credentials and the session will travel in the clear unless this is a trusted "
-                    + "network. Set COOKIE_SECURE=true once HTTPS is in front of the app.", describe(url));
+            // Not fatal: a trusted LAN without TLS is a legitimate choice, but it
+            // should never be an accident.
+            log.warn("Session cookie is not marked Secure. Credentials and the session will travel "
+                    + "in the clear unless this is a trusted network. Set COOKIE_SECURE=true once "
+                    + "HTTPS is in front of the app.");
         }
     }
 
-    /** Strips anything after the host portion so credentials never reach the log. */
+    /**
+     * Reads the datasource URL without letting an unresolved ${DATABASE_URL}
+     * placeholder throw first: that raw exception is exactly the confusing
+     * failure this check exists to replace.
+     */
+    private static String resolveDatasourceUrl(ConfigurableEnvironment environment) {
+        try {
+            return environment.getProperty("spring.datasource.url", "");
+        } catch (RuntimeException unresolved) {
+            return "";
+        }
+    }
+
+    /** Trims anything after the host so credentials never reach the log. */
     private static String describe(String url) {
         int query = url.indexOf('?');
         return query > 0 ? url.substring(0, query) : url;

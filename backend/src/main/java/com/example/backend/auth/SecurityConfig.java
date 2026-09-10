@@ -62,8 +62,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(csrfRequestHandler)
-                        // The console is a plain servlet with its own forms, not our SPA.
-                        .ignoringRequestMatchers("/h2-console/**"))
+                        )
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
                         // Pre-flight carries no credentials and must not be challenged.
@@ -71,7 +70,6 @@ public class SecurityConfig {
                         .requestMatchers("/api/health", "/api/auth/login", "/api/auth/me").permitAll()
                         // Every other API path carries business data and needs a session.
                         .requestMatchers("/api/**").authenticated()
-                        .requestMatchers("/h2-console/**").authenticated()
                         // What remains is the packaged frontend: index.html, hashed JS/CSS,
                         // translation files, and SPA routes that fall back to index.html.
                         // It must load before anyone can sign in -- the login page is part

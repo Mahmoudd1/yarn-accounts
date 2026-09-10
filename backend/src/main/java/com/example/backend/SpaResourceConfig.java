@@ -16,7 +16,7 @@ import org.springframework.web.servlet.resource.PathResourceResolver;
  * that is not a real file falls back to {@code index.html} and lets Angular
  * resolve it.
  *
- * <p>API and console paths are excluded: they must keep their real responses
+ * <p>API paths are excluded: they must keep their real responses
  * (including 404 and 401) rather than being handed an HTML page, which would
  * turn an auth failure into a confusing 200.
  *
@@ -43,7 +43,7 @@ public class SpaResourceConfig implements WebMvcConfigurer {
                         if (requested.exists() && requested.isReadable()) {
                             return requested;
                         }
-                        if (resourcePath.startsWith("api/") || resourcePath.startsWith("h2-console")) {
+                        if (resourcePath.startsWith("api/")) {
                             return null;
                         }
                         ClassPathResource index = new ClassPathResource(INDEX);

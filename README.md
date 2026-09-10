@@ -4,7 +4,7 @@ A small bookkeeping app for a yarn/textile business: suppliers, yarn types,
 purchases, payments and refunds, with a live per-supplier balance and account
 history. Arabic and English UI with full right-to-left support.
 
-- **Backend** — Spring Boot 4 (Java 25), Spring Data JPA, Spring Security, H2
+- **Backend** — Spring Boot 4 (Java 25), Spring Data JPA, Spring Security, PostgreSQL
 - **Frontend** — Angular 22 (standalone components, signals), ngx-translate
 
 ## Features
@@ -27,10 +27,16 @@ Requires JDK 25 and Node 20+.
 
 ### Backend
 
+PostgreSQL is required — there is no embedded fallback, and the app refuses to
+start without a database rather than quietly writing somewhere temporary.
+
 ```bash
+brew services start postgresql@17          # macOS
+createdb yarn
+
 cd backend
 cp application-local.properties.example application-local.properties
-# edit application-local.properties and set real usernames/passwords
+# set the datasource URL and your usernames/passwords in that file
 ./mvnw spring-boot:run
 ```
 
@@ -251,12 +257,11 @@ Every value below is an environment variable; defaults suit local development.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `SPRING_PROFILES_ACTIVE` | – | Set to `prod` for Postgres + Flyway + secure cookies |
-| `DATABASE_URL` | local H2 file | JDBC URL |
-| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | `sa` / empty | Database credentials |
+| `DATABASE_URL` | **required** | PostgreSQL JDBC URL; the app will not start without it |
+| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | empty | Database credentials |
 | `PORT` | `8080` | HTTP port |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | Comma-separated; empty in prod (same-origin) |
 | `COOKIE_SECURE` | `false` (`true` in prod) | Require HTTPS for the session cookie |
-| `H2_CONSOLE_ENABLED` | `false` | The `/h2-console` SQL console; opt in locally |
 | `APP_MEMORY_LIMIT` / `DB_MEMORY_LIMIT` | `768m` / `512m` | Container limits; the JVM heap is sized from the app's |
 | `APP_SECURITY_USERS_0_USERNAME` … | – | Accounts, created on first start only |
 | `APP_CPU_LIMIT` / `DB_CPU_LIMIT` | `1.5` / `1.0` | Container CPU caps, in cores |
@@ -265,22 +270,26 @@ Every value below is an environment variable; defaults suit local development.
 
 ### Safety guard
 
-The app refuses to start against a non-embedded database while development
-settings are active — `ddl-auto` set to `update`/`create`, or the H2 console
-enabled. Those are corrected by the prod profile, but relying on the profile
-alone fails open: run the jar without `SPRING_PROFILES_ACTIVE`, or lose the
-variable on a hosting platform, and you would otherwise get Hibernate rewriting
-the schema and an open SQL console. It also warns when the session cookie is not
-`Secure` against a real database. An embedded H2 datasource is exempt, so local
-development is unaffected.
+The app refuses to start unless `DATABASE_URL` is a PostgreSQL JDBC URL, and
+explains what to set when it is missing or in the `postgresql://` form that
+managed providers publish. It also warns when the session cookie is not `Secure`.
+
+This exists because an earlier version fell back to a local file database when
+`DATABASE_URL` was absent: a deployment missing that variable started up looking
+healthy while writing to container storage that is destroyed on every redeploy.
+H2 is now a test-only dependency and is not on the runtime classpath at all, so
+that fallback is impossible rather than merely discouraged.
 
 ### Schema
 
-Local development lets Hibernate create the H2 schema (`ddl-auto=update`).
-Production uses Flyway migrations in
-`backend/src/main/resources/db/migration/postgresql` with `ddl-auto=validate`,
-so the app refuses to start if the entities and the schema disagree rather than
-silently altering production tables. Schema changes need a new `V2__*.sql`.
+Flyway owns the schema in **every** environment, from
+`backend/src/main/resources/db/migration/postgresql`, and Hibernate runs with
+`ddl-auto=validate` so it never alters a table — the app refuses to start if the
+entities and the schema disagree. Schema changes need a new `V2__*.sql`.
+
+Tests run against in-memory H2 in PostgreSQL compatibility mode applying those
+same migrations, so a fresh clone can run the suite with nothing installed while
+still exercising the real schema.
 
 ## Tests
 

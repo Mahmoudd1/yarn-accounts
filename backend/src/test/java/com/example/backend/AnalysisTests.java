@@ -15,8 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** Price and volume aggregates: totals per yarn type and supplier comparison. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(locations = "classpath:application-test.properties", properties = {
-        "spring.datasource.url=jdbc:h2:mem:analysistest;DB_CLOSE_DELAY=-1",
-        "spring.jpa.hibernate.ddl-auto=create-drop"
+        "spring.datasource.url=jdbc:h2:mem:analysistest;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1"
 })
 class AnalysisTests extends AuthenticatedApiTest {
 

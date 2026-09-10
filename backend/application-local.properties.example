@@ -1,12 +1,22 @@
-# Copy this file to application-local.properties and set real passwords.
+# Copy this file to application-local.properties and fill it in.
 #
 #   cp application-local.properties.example application-local.properties
 #
-# application-local.properties is gitignored, so nothing secret is committed.
+# It is gitignored, so nothing here is committed.
+
+# --- Database -----------------------------------------------------------------
+# PostgreSQL is required; there is no embedded fallback. Locally:
+#   brew services start postgresql@17
+#   createdb yarn
+spring.datasource.url=jdbc:postgresql://localhost:5432/yarn
+spring.datasource.username=yarn
+spring.datasource.password=CHANGE_ME
+
+# --- Logins -------------------------------------------------------------------
 # Passwords here are only used to create the account the first time the app
 # starts; they are hashed with BCrypt into the database and never stored as
 # plaintext. Changing a value afterwards has no effect -- delete the row from
-# APP_USER (or delete data/backenddb.mv.db) to re-seed.
+# app_user and restart to re-seed.
 #
 # Each password can also come from an environment variable, which keeps it out
 # of files entirely:

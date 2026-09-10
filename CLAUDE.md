@@ -35,8 +35,9 @@ npx ng test --watch=false --filter='^UI language'   # by suite/test name
 npx ng build --configuration production
 ```
 
-Only one process can hold the H2 file database. Running `mvnw test` while the app is running used to
-fail for that reason; tests now override the datasource to in-memory H2, so both can run at once.
+Local development needs PostgreSQL running (`brew services start postgresql@17`). Tests use
+in-memory H2 in PostgreSQL compatibility mode with the same Flyway migrations, so they need nothing
+installed and can run while the app is up.
 
 ## Architecture
 
@@ -79,8 +80,8 @@ development live in `backend/application-local.properties`, which is gitignored 
 `spring.config.import=optional:file:./application-local.properties`.
 
 `/api/health`, `/api/auth/login` and `/api/auth/me` are open; all other `/api/**` requires a session.
-**Everything that is not `/api` or `/h2-console` is public** — that is the packaged frontend, and the
-login page is part of it, so locking it down makes the app unusable.
+**Everything that is not `/api` is public** — that is the packaged frontend, and the login page is
+part of it, so locking it down makes the app unusable.
 
 CSRF is enabled with the double-submit cookie pattern. `auth.interceptor.ts` reads the `XSRF-TOKEN`
 cookie and sets `X-XSRF-TOKEN` by hand, because Angular's built-in XSRF support only covers relative
@@ -89,7 +90,7 @@ URLs and development calls an absolute origin. Tests that call the API must sign
 
 ### Internationalisation
 
-Every user-facing string is a key in `frontend/public/assets/i18n/{en,ar}.json` (~196 keys, both
+Every user-facing string is a key in `frontend/public/assets/i18n/{en,ar}.json` (~216 keys, both
 files must stay in sync). Two independent direction mechanisms:
 
 - **Document direction**: `LanguageService` sets `dir="rtl"`/`ltr` on `<html>` for the UI language
@@ -115,15 +116,19 @@ relative URLs.
 ## Deployment
 
 Single-origin: the Angular build is packaged into the Spring Boot jar and served by it
-(`SpaResourceConfig` falls back to `index.html` for browser routes, excluding `/api` and
-`/h2-console`). That removes CORS and cross-site cookie problems from the deployed setup.
+(`SpaResourceConfig` falls back to `index.html` for browser routes, excluding `/api`). That removes
+CORS and cross-site cookie problems from the deployed setup.
 
-- Local dev: H2 file, Hibernate manages the schema (`ddl-auto=update`), Flyway off
-- Production (`SPRING_PROFILES_ACTIVE=prod`): Postgres, Flyway owns the schema, `ddl-auto=validate`,
-  H2 console off, `Secure` cookie. Schema changes need a new `V2__*.sql` in
-  `db/migration/postgresql` — Hibernate will not alter tables.
-- `DeploymentSafetyCheck` refuses to start against a non-H2 database while development settings are
-  active, before the context refreshes. Deliberately fails closed.
+- **PostgreSQL everywhere.** Flyway owns the schema in every environment and `ddl-auto=validate`
+  means Hibernate never alters a table. Schema changes need a new `V2__*.sql` in
+  `db/migration/postgresql`.
+- There is **no embedded fallback**. `DATABASE_URL` is required with no default, H2 is a test-only
+  dependency, and `DeploymentSafetyCheck` refuses to start without a `jdbc:postgresql:` URL. An
+  earlier version fell back to an H2 file, and a deployment missing `DATABASE_URL` silently wrote to
+  container storage that was wiped on every redeploy — that cost real data. Do not reintroduce a
+  default here.
+- Production (`SPRING_PROFILES_ACTIVE=prod`) adds only what differs behind a proxy: `Secure` cookie,
+  forwarded headers, graceful shutdown.
 - Platform deploys (Railway etc.) build the `Dockerfile` and **ignore `docker-compose.yml`**;
   configuration comes from the platform's own variables, and `DATABASE_URL` must be a `jdbc:` URL.
 
@@ -132,8 +137,8 @@ path has been exercised by hand.
 
 ## Testing notes
 
-Backend tests use in-memory H2 via `@TestPropertySource` plus a shared
-`src/test/resources/application-test.properties` holding fixture accounts (`alpha`/`bravo`/
-`charlie`), which keeps a fresh clone runnable without any local configuration. Frontend specs load
+Backend tests use in-memory H2 in PostgreSQL mode via `@TestPropertySource`, applying the real
+Flyway migrations, plus a shared `src/test/resources/application-test.properties` holding fixture
+accounts (`alpha`/`bravo`/`charlie`). A fresh clone can run the suite with nothing installed. Frontend specs load
 the real `en.json`/`ar.json` through `testing/translate-testing.ts`, so a missing or wrong
 translation key fails the suite.
